@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PayFinancialCreditCardInvoiceRequest;
 use App\Models\FinancialCreditCard;
 use App\Models\FinancialCreditCardInvoice;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class FinancialCreditCardInvoiceController extends Controller
@@ -96,5 +99,63 @@ class FinancialCreditCardInvoiceController extends Controller
         return redirect()
             ->route('financial.cards.invoices.show', [$card, $invoice])
             ->with('success', 'Fatura reaberta com sucesso.');
+    }
+
+    /**
+     * Export the invoice statement as a formatted PDF.
+     */
+    public function export(FinancialCreditCard $card, FinancialCreditCardInvoice $invoice): Response
+    {
+        abort_unless($invoice->financial_credit_card_id === $card->id, 404);
+
+        $transactions = $invoice->transactions()
+            ->withoutDrafts()
+            ->oldest('date')
+            ->oldest('id')
+            ->get();
+
+        $expensesTotal = (float) $transactions
+            ->where('type', 'expense')
+            ->sum('amount');
+
+        $creditsTotal = (float) $transactions
+            ->where('type', 'income')
+            ->sum('amount');
+
+        $total = $expensesTotal - $creditsTotal;
+        $amountPaid = (float) $invoice->amount_paid;
+        $remaining = max(0, $total - $amountPaid);
+        $isFavorable = $total < 0;
+        $status = $invoice->status();
+        $generatedAt = now();
+
+        $logoPath = public_path('favicon.svg');
+        $logoDataUri = is_file($logoPath)
+            ? 'data:image/svg+xml;base64,'.base64_encode((string) file_get_contents($logoPath))
+            : null;
+
+        $cardSlug = Str::slug($card->name) ?: 'cartao';
+        $filename = sprintf(
+            'fatura-%s-%s.pdf',
+            $cardSlug,
+            $invoice->reference_month->format('Y-m')
+        );
+
+        return Pdf::loadView('finance.cards.invoices.pdf', [
+            'card' => $card,
+            'invoice' => $invoice,
+            'transactions' => $transactions,
+            'status' => $status,
+            'expensesTotal' => $expensesTotal,
+            'creditsTotal' => $creditsTotal,
+            'total' => $total,
+            'amountPaid' => $amountPaid,
+            'remaining' => $remaining,
+            'isFavorable' => $isFavorable,
+            'generatedAt' => $generatedAt,
+            'logoDataUri' => $logoDataUri,
+        ])
+            ->setPaper('a4', 'portrait')
+            ->download($filename);
     }
 }

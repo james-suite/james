@@ -121,3 +121,82 @@ it('can unpay invoice', function () {
         'paid_at' => null,
     ]);
 });
+
+it('can export an invoice as a formatted pdf', function () {
+    $card = FinancialCreditCard::factory()->create([
+        'name' => 'Nubank Platinum',
+    ]);
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-11-01',
+        'notes' => 'Conferido com extrato do banco.',
+    ]);
+
+    $tag = FinancialTag::factory()->create(['name' => 'Mercado']);
+
+    $expense = FinancialTransaction::factory()->create([
+        'financial_credit_card_invoice_id' => $invoice->id,
+        'type' => 'expense',
+        'amount' => 150.50,
+        'description' => 'Supermercado Central',
+        'status' => 'pending',
+        'installment_current' => 2,
+        'installment_total' => 3,
+    ]);
+    $expense->tags()->attach($tag->id, ['is_primary' => true]);
+
+    FinancialTransaction::factory()->create([
+        'financial_credit_card_invoice_id' => $invoice->id,
+        'type' => 'income',
+        'amount' => 20.00,
+        'description' => 'Estorno Parcial',
+        'status' => 'pending',
+    ]);
+
+    FinancialTransaction::factory()->create([
+        'financial_credit_card_invoice_id' => $invoice->id,
+        'type' => 'expense',
+        'amount' => 999.99,
+        'description' => 'Rascunho Ignorado',
+        'status' => 'draft',
+    ]);
+
+    $this->get(route('financial.cards.invoices.show', [$card, $invoice]))
+        ->assertSuccessful()
+        ->assertSee(route('financial.cards.invoices.export', [$card, $invoice]));
+
+    $response = $this->get(route('financial.cards.invoices.export', [$card, $invoice]));
+
+    $response->assertSuccessful()
+        ->assertHeader('content-type', 'application/pdf')
+        ->assertDownload('fatura-nubank-platinum-2026-11.pdf');
+
+    expect($response->getContent())->toStartWith('%PDF-');
+});
+
+it('can export an empty invoice as pdf', function () {
+    $card = FinancialCreditCard::factory()->create(['name' => 'Cartão Teste']);
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-10-01',
+    ]);
+
+    $response = $this->get(route('financial.cards.invoices.export', [$card, $invoice]));
+
+    $response->assertSuccessful()
+        ->assertHeader('content-type', 'application/pdf')
+        ->assertDownload('fatura-cartao-teste-2026-10.pdf');
+
+    expect($response->getContent())->toStartWith('%PDF-');
+});
+
+it('returns 404 when exporting an invoice from another card', function () {
+    $card = FinancialCreditCard::factory()->create();
+    $otherCard = FinancialCreditCard::factory()->create();
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $otherCard->id,
+    ]);
+
+    $this->get(route('financial.cards.invoices.export', [$card, $invoice]))
+        ->assertNotFound();
+});

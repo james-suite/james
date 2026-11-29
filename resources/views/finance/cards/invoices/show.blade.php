@@ -52,6 +52,17 @@
             </div>
         </x-slot:subtitle>
 
+        <x-tooltip text="Exportar PDF" class="inline-flex">
+            <x-button
+                :href="route('financial.cards.invoices.export', [$card, $invoice])"
+                color="outline"
+                class="bg-white"
+                aria-label="Exportar PDF">
+                <x-heroicon-o-arrow-down-tray class="size-4" />
+                <span @class(['hidden sm:inline' => $hasOtherActions])>Exportar PDF</span>
+            </x-button>
+        </x-tooltip>
+
         <x-modal.trigger name="edit-invoice-modal">
             <x-tooltip text="Editar fatura" :class="$hasOtherActions ? 'inline-flex' : 'flex w-full sm:w-auto'">
                 <x-button

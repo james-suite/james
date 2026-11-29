@@ -44,6 +44,7 @@ Route::prefix('financial')->name('financial.')->group(function () {
     Route::patch('/cards/{card}/unarchive', [FinancialCreditCardController::class, 'unarchive'])->name('cards.unarchive');
     Route::resource('cards', FinancialCreditCardController::class);
     Route::get('cards/{card}/invoices/{invoice}', [FinancialCreditCardInvoiceController::class, 'show'])->name('cards.invoices.show');
+    Route::get('cards/{card}/invoices/{invoice}/export', [FinancialCreditCardInvoiceController::class, 'export'])->name('cards.invoices.export');
     Route::put('cards/{card}/invoices/{invoice}', [FinancialCreditCardInvoiceController::class, 'update'])->name('cards.invoices.update');
     Route::post('cards/{card}/invoices/{invoice}/pay', [FinancialCreditCardInvoiceController::class, 'pay'])->name('cards.invoices.pay');
     Route::post('cards/{card}/invoices/{invoice}/unpay', [FinancialCreditCardInvoiceController::class, 'unpay'])->name('cards.invoices.unpay');
