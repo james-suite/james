@@ -254,3 +254,52 @@ it('getCreditCardsWidget falls back to most recent unpaid invoice when reference
 
     Carbon::setTestNow();
 });
+
+it('includes pending income transactions in getJamesRadar and getNetWorthChartData', function () {
+    Carbon::setTestNow('2026-12-01');
+
+    $account = FinancialAccount::factory()->create(['type' => FinancialAccountType::Checking]);
+
+    FinancialTransaction::factory()->create([
+        'financial_account_id' => $account->id,
+        'type' => 'income',
+        'amount' => 500,
+        'date' => '2026-12-01',
+        'status' => TransactionStatus::Posted,
+    ]);
+
+    $pendingIncome = FinancialTransaction::factory()->create([
+        'financial_account_id' => $account->id,
+        'description' => 'Salário',
+        'type' => 'income',
+        'amount' => 1200,
+        'date' => '2026-12-04',
+        'status' => TransactionStatus::Pending,
+    ]);
+
+    $pendingExpense = FinancialTransaction::factory()->create([
+        'financial_account_id' => $account->id,
+        'description' => 'Despesa pendente',
+        'type' => 'expense',
+        'amount' => 100,
+        'date' => '2026-12-04',
+        'status' => TransactionStatus::Pending,
+    ]);
+
+    $service = new FinanceDashboardService;
+
+    $radar = $service->getJamesRadar(Carbon::today());
+    expect($radar->pluck('id')->all())
+        ->toContain($pendingIncome->id)
+        ->toContain($pendingExpense->id);
+
+    $chartData = collect($service->getNetWorthChartData('1m'));
+    $dayFour = $chartData->firstWhere('date', '2026-12-04');
+
+    expect($dayFour)->not->toBeNull()
+        ->and($dayFour['income'])->toEqual(1200.0)
+        ->and($dayFour['expense'])->toEqual(100.0)
+        ->and($dayFour['value'])->toEqual(1600.0);
+
+    Carbon::setTestNow();
+});

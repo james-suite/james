@@ -346,7 +346,6 @@ class FinanceDashboardService
         $pendingTransactionsQuery = FinancialTransaction::pending()
             ->forPeriod($referenceDate, $endDate)
             ->withoutInvoice()
-            ->expenses()
             ->withoutTransfers()
             ->with(['invoice.creditCard', 'media', 'tags']);
 
