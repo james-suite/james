@@ -29,7 +29,7 @@
                 @forelse($groups as $group)
                     <x-table.row href="{{ route('settlements.groups.show', $group) }}" class="hidden sm:grid grid-cols-6">
                         <x-table.cell class="text-neutral-500">
-                            {{ formatShort($group->date) }}
+                            {{ formatShortWithWeekday($group->date) }}
                         </x-table.cell>
 
                         <x-table.cell class="col-span-2">
@@ -85,7 +85,7 @@
                                     <div class="flex flex-col gap-0.5 min-w-0 flex-1">
                                         <span class="font-medium text-neutral-900 truncate">{{ $group->description }}</span>
                                         <div class="flex items-center gap-1.5 text-xs text-neutral-500">
-                                            <span>{{ formatShort($group->date) }}</span>
+                                            <span>{{ formatShortWithWeekday($group->date) }}</span>
                                             <span>&bull;</span>
                                             <span>{{ $group->settlements->count() }} pessoas</span>
                                         </div>

@@ -75,7 +75,7 @@
 
                     <x-table.cell>
                         <span class="text-sm text-neutral-600">
-                            {{ $recurrence->next_processing_date ? formatShort($recurrence->next_processing_date) : 'N/A' }}
+                            {{ $recurrence->next_processing_date ? formatShortWithWeekday($recurrence->next_processing_date) : 'N/A' }}
                         </span>
                     </x-table.cell>
 
@@ -110,7 +110,7 @@
                                             <span class="truncate">{{ $recurrence->financialAccount->name }}</span>
                                         @endif
                                     </div>
-                                    <span class="text-sm text-neutral-500">Próx: {{ $recurrence->next_processing_date ? formatShort($recurrence->next_processing_date) : 'N/A' }}</span>
+                                    <span class="text-sm text-neutral-500">Próx: {{ $recurrence->next_processing_date ? formatShortWithWeekday($recurrence->next_processing_date) : 'N/A' }}</span>
                                 </div>
                             </div>
                             <div class="shrink-0 text-right">

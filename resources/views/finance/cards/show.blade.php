@@ -149,10 +149,10 @@
                         {{ formatMonthYearFull($invoice->reference_month) }}
                     </x-table.cell>
                     <x-table.cell class="text-sm text-neutral-500">
-                        {{ formatShort($invoice->closing_date) }}
+                        {{ formatShortWithWeekday($invoice->closing_date) }}
                     </x-table.cell>
                     <x-table.cell class="text-sm text-neutral-500">
-                        {{ formatShort($invoice->due_date) }}
+                        {{ formatShortWithWeekday($invoice->due_date) }}
                     </x-table.cell>
                     <x-table.cell>
                         <div class="font-medium {{ $total < 0 ? 'text-green-600' : 'text-neutral-900' }}">
@@ -183,7 +183,7 @@
                                 </div>
                                 <div class="flex justify-between items-center text-sm">
                                     <div class="text-neutral-500">
-                                        Venc: {{ formatShort($invoice->due_date) }}
+                                        Venc: {{ formatShortWithWeekday($invoice->due_date) }}
                                     </div>
                                     <div class="font-medium {{ $total < 0 ? 'text-green-600' : 'text-neutral-900' }}">
                                         {{ formatCurrency($total) }}

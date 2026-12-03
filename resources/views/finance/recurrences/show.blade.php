@@ -58,7 +58,7 @@
             </div>
             <div>
                 <dt class="text-xs font-semibold uppercase tracking-wide text-neutral-400">Próximo processamento</dt>
-                <dd class="mt-1 font-medium text-neutral-900">{{ formatShort($recurrence->next_processing_date) }}</dd>
+                <dd class="mt-1 font-medium text-neutral-900">{{ formatShortWithWeekday($recurrence->next_processing_date) }}</dd>
             </div>
             <div>
                 <dt class="text-xs font-semibold uppercase tracking-wide text-neutral-400">Destino</dt>
@@ -75,7 +75,7 @@
             <div>
                 <dt class="text-xs font-semibold uppercase tracking-wide text-neutral-400">Vigência</dt>
                 <dd class="mt-1 font-medium text-neutral-900">
-                    {{ formatShort($recurrence->start_date) }}@if ($recurrence->end_date) até {{ formatShort($recurrence->end_date) }}@endif
+                    {{ formatShortWithWeekday($recurrence->start_date) }}@if ($recurrence->end_date) até {{ formatShortWithWeekday($recurrence->end_date) }}@endif
                 </dd>
             </div>
         </dl>

@@ -54,7 +54,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <x-badge color="neutral" size="sm">
                         <x-heroicon-o-calendar class="size-3 mr-1 inline" />
-                        {{ formatShort($transaction->date) }}
+                        {{ formatShortWithWeekday($transaction->date) }}
                     </x-badge>
                     
                     <x-badge :color="$transaction->status->color()" size="sm">{{ $transaction->status->label() }}</x-badge>

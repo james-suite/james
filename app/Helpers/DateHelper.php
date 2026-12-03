@@ -15,6 +15,16 @@ namespace App\Helpers {
             return Carbon::parse($date)->timezone(config('app.timezone'))->isoFormat('DD/MM/YYYY');
         }
 
+        public static function formatShortWithWeekday(string|Carbon $date): string
+        {
+            return Carbon::parse($date)->timezone(config('app.timezone'))->isoFormat('DD/MM/YYYY (ddd)');
+        }
+
+        public static function formatWeekday(string|Carbon $date, bool $short = true): string
+        {
+            return Carbon::parse($date)->timezone(config('app.timezone'))->isoFormat($short ? 'ddd' : 'dddd');
+        }
+
         public static function formatRelative(string|Carbon $date): string
         {
             return Carbon::parse($date)->timezone(config('app.timezone'))->diffForHumans();
@@ -51,6 +61,20 @@ namespace {
         function formatShort($date)
         {
             return DateHelper::formatShort($date);
+        }
+    }
+
+    if (! function_exists('formatShortWithWeekday')) {
+        function formatShortWithWeekday($date)
+        {
+            return DateHelper::formatShortWithWeekday($date);
+        }
+    }
+
+    if (! function_exists('formatWeekday')) {
+        function formatWeekday($date, bool $short = true)
+        {
+            return DateHelper::formatWeekday($date, $short);
         }
     }
 

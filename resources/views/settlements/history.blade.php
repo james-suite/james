@@ -51,7 +51,7 @@
 
                     <x-table.row href="{{ $settlementRoute }}" class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                         <x-table.cell class="text-neutral-500">
-                            {{ formatShort($settlement->date) }}
+                            {{ formatShortWithWeekday($settlement->date) }}
                         </x-table.cell>
                         
                         <x-table.cell>
@@ -94,7 +94,7 @@
                                     <div class="flex items-center gap-2 text-sm text-neutral-500">
                                         <span class="truncate">{{ $settlement->contact->name }}</span>
                                         <x-heroicon-m-minus class="size-3 text-neutral-300" />
-                                        <span>{{ formatShort($settlement->date) }}</span>
+                                        <span>{{ formatShortWithWeekday($settlement->date) }}</span>
                                     </div>
                                 </div>
                                 <div class="text-right shrink-0">

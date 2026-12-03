@@ -41,7 +41,7 @@
                  x-show="typeof selectedTagId === 'undefined' || selectedTagId === null || tags.includes(selectedTagId) || (selectedTagId === 0 && tags.length === 0)">
                 <x-table.row href="{{ $href }}" class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] group transition-all">
                     <x-table.cell>
-                        <span class="font-medium text-neutral-900">{{ formatShort($transaction->date) }}</span>
+                        <span class="font-medium text-neutral-900">{{ formatShortWithWeekday($transaction->date) }}</span>
                     </x-table.cell>
 
                 <x-table.cell>
@@ -157,7 +157,7 @@
                                 @endif
                             </h3>
                             <div class="flex items-center gap-2 text-sm text-neutral-500">
-                                <span>{{ formatShort($transaction->date) }}</span>
+                                <span>{{ formatShortWithWeekday($transaction->date) }}</span>
                                 <span>&bull;</span>
                                 @if($transaction->invoice)
                                     <span class="truncate flex items-center gap-1"><x-heroicon-o-credit-card class="size-3" /> {{ $transaction->invoice->creditCard->name }}</span>

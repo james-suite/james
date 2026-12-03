@@ -36,3 +36,17 @@ it('formata a data para formato relativo (diffForHumans)', function () {
 it('aceita strings comuns no lugar de instâncias do Carbon', function () {
     expect(DateHelper::formatShort('2023-12-01'))->toBe('01/12/2023');
 });
+
+it('formata a data curta com o dia da semana abreviado em português', function () {
+    $date = Carbon::parse('2026-12-02 10:00:00');
+
+    expect(DateHelper::formatShortWithWeekday($date))->toBe('02/12/2026 (qua)')
+        ->and(DateHelper::formatShortWithWeekday('2026-12-07'))->toBe('07/12/2026 (seg)');
+});
+
+it('retorna o dia da semana abreviado ou por extenso em português', function () {
+    $date = Carbon::parse('2026-12-02 10:00:00');
+
+    expect(DateHelper::formatWeekday($date))->toBe('qua')
+        ->and(DateHelper::formatWeekday($date, false))->toBe('quarta-feira');
+});

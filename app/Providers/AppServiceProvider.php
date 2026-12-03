@@ -73,6 +73,14 @@ class AppServiceProvider extends ServiceProvider
             return DateHelper::formatShort($this);
         });
 
+        Carbon::macro('formatShortWithWeekday', function () {
+            return DateHelper::formatShortWithWeekday($this);
+        });
+
+        Carbon::macro('formatWeekday', function (bool $short = true) {
+            return DateHelper::formatWeekday($this, $short);
+        });
+
         Carbon::macro('formatDateTime', function () {
             return DateHelper::formatDateTime($this);
         });

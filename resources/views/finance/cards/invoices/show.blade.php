@@ -116,11 +116,13 @@
         <x-card class="p-5">
             <h3 class="text-sm font-medium text-neutral-500 mb-1">Fechamento</h3>
             <div class="text-lg font-semibold text-neutral-900">{{ formatShort($invoice->closing_date) }}</div>
+            <div class="text-xs text-neutral-400 mt-0.5 capitalize">{{ formatWeekday($invoice->closing_date, false) }}</div>
         </x-card>
         
         <x-card class="p-5">
             <h3 class="text-sm font-medium text-neutral-500 mb-1">Vencimento</h3>
             <div class="text-lg font-semibold text-neutral-900">{{ formatShort($invoice->due_date) }}</div>
+            <div class="text-xs text-neutral-400 mt-0.5 capitalize">{{ formatWeekday($invoice->due_date, false) }}</div>
         </x-card>
         
         <x-card class="p-5">

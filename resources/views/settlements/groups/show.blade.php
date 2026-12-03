@@ -113,7 +113,7 @@
                 <div class="space-y-4">
                     <div>
                         <div class="text-xs text-neutral-500 mb-1">Data</div>
-                        <div class="font-medium text-neutral-900">{{ formatShort($settlementGroup->date) }}</div>
+                        <div class="font-medium text-neutral-900">{{ formatShortWithWeekday($settlementGroup->date) }}</div>
                     </div>
                     
                     <div>

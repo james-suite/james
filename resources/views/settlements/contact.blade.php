@@ -180,7 +180,7 @@
 
                     <x-table.row href="{{ $settlement->settlement_group_id ? route('settlements.groups.show', $settlement->settlement_group_id) : route('settlements.show_item', $settlement) }}" class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
                         <x-table.cell class="text-neutral-500">
-                            {{ formatShort($settlement->date) }}
+                            {{ formatShortWithWeekday($settlement->date) }}
                         </x-table.cell>
                         
                         <x-table.cell>
@@ -251,7 +251,7 @@
                                         <x-media.attachment-indicator :count="$mediaCount" />
                                     </div>
                                     <div class="flex items-center gap-2 text-sm text-neutral-500">
-                                        <span>{{ formatShort($settlement->date) }}</span>
+                                        <span>{{ formatShortWithWeekday($settlement->date) }}</span>
                                     </div>
                                 </div>
                                 <div class="text-right shrink-0">
