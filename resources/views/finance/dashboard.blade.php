@@ -54,9 +54,9 @@
             <x-card class="h-full flex flex-col">
                 <h3 class="text-lg font-bold text-neutral-900 mb-4">Projeção de Caixa</h3>
                 
-                <div class="flex-1 flex flex-col justify-center gap-2.5">
+                <div class="flex-1 flex flex-col gap-3">
                     <!-- Mês Atual -->
-                    <div class="bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
+                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-sm font-medium text-neutral-500 flex items-center gap-1.5">
@@ -77,7 +77,7 @@
                     </div>
 
                     <!-- Próximo Mês -->
-                    <div class="bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
+                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-sm font-medium text-neutral-500 flex items-center gap-1.5">
@@ -98,7 +98,7 @@
                     </div>
 
                     <!-- Dois Meses à Frente -->
-                    <div class="bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
+                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
                         <div class="flex items-center justify-between gap-3">
                             <div>
                                 <p class="text-sm font-medium text-neutral-500 flex items-center gap-1.5">
@@ -134,7 +134,7 @@
             <x-card class="h-full flex flex-col">
                 <h3 class="text-lg font-bold text-neutral-900 mb-4">Top Despesas (30 Dias)</h3>
                 @if(count($topExpenseTags) > 0)
-                    <div class="space-y-6 flex-1 mt-2">
+                    <div class="space-y-2 flex-1 mt-1">
                         @foreach($topExpenseTags as $index => $tag)
                             <x-finance.tag-list-item :index="$index + 1" :item="$tag" type="expense" :showBar="true" />
                         @endforeach
