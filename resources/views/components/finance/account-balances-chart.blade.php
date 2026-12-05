@@ -84,18 +84,13 @@
             <div x-ref="chartContainer" class="w-full h-full absolute inset-0"></div>
         </div>
 
-        <div class="flex-1 min-w-0 w-full space-y-2.5">
-            <div class="flex items-center justify-between pb-2 border-b border-neutral-100 text-xs">
-                <span class="font-medium text-neutral-500">Total em contas</span>
-                <span class="font-bold tabular-nums text-neutral-900">{{ formatCurrency($totalBalance) }}</span>
-            </div>
-
+        <div class="flex-1 min-w-0 w-full space-y-2">
             @foreach($topAccounts as $index => $account)
                 @php
                     $dotColor = $palette[$index % count($palette)];
                     $val = (float) ($account['value'] ?? 0);
                 @endphp
-                <div class="flex items-center justify-between gap-2 text-sm min-w-0">
+                <div class="flex items-center justify-between gap-2 text-xs sm:text-sm min-w-0">
                     <span class="flex items-center gap-2 min-w-0">
                         <span class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ $dotColor }};"></span>
                         <span class="truncate text-neutral-600">{{ $account['name'] }}</span>

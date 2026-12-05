@@ -47,72 +47,72 @@
     </div>
 
     <!-- 2. Previsibilidade e Saldos -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-8 mt-8 items-stretch">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6 mt-6 items-stretch">
         
         <!-- Previsibilidade de Caixa -->
         <div class="lg:col-span-1 flex flex-col h-full">
-            <x-card class="h-full flex flex-col">
-                <h3 class="text-lg font-bold text-neutral-900 mb-4">Projeção de Caixa</h3>
+            <x-card size="sm" class="h-full flex flex-col">
+                <h3 class="text-base font-bold text-neutral-900 mb-3">Projeção de Caixa</h3>
                 
-                <div class="flex-1 flex flex-col gap-3">
+                <div class="flex-1 flex flex-col gap-2">
                     <!-- Mês Atual -->
-                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
+                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg px-3 py-2.5 border border-neutral-200/80">
                         <div class="flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-sm font-medium text-neutral-500 flex items-center gap-1.5">
-                                    <x-heroicon-s-calendar class="w-4 h-4 text-neutral-400" /> Fim do Mês Atual
+                                <p class="text-xs font-medium text-neutral-500 flex items-center gap-1.5">
+                                    <x-heroicon-s-calendar class="w-3.5 h-3.5 text-neutral-400" /> Fim do Mês Atual
                                 </p>
-                                <p class="text-2xl font-bold tabular-nums mt-1 {{ $projections['currentMonth'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                <p class="text-lg font-bold tabular-nums mt-0.5 {{ $projections['currentMonth'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
                                     {{ formatCurrency($projections['currentMonth']) }}
                                 </p>
                             </div>
-                            <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 {{ $projections['currentMonth'] >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 {{ $projections['currentMonth'] >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
                                 @if($projections['currentMonth'] >= 0)
-                                    <x-heroicon-o-arrow-trending-up class="w-5 h-5" />
+                                    <x-heroicon-o-arrow-trending-up class="w-4 h-4" />
                                 @else
-                                    <x-heroicon-o-arrow-trending-down class="w-5 h-5" />
+                                    <x-heroicon-o-arrow-trending-down class="w-4 h-4" />
                                 @endif
                             </div>
                         </div>
                     </div>
 
                     <!-- Próximo Mês -->
-                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
+                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg px-3 py-2.5 border border-neutral-200/80">
                         <div class="flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-sm font-medium text-neutral-500 flex items-center gap-1.5">
-                                    <x-heroicon-s-calendar class="w-4 h-4 text-neutral-400" /> Fim do Próximo Mês
+                                <p class="text-xs font-medium text-neutral-500 flex items-center gap-1.5">
+                                    <x-heroicon-s-calendar class="w-3.5 h-3.5 text-neutral-400" /> Fim do Próximo Mês
                                 </p>
-                                <p class="text-2xl font-bold tabular-nums mt-1 {{ $projections['nextMonth'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                <p class="text-lg font-bold tabular-nums mt-0.5 {{ $projections['nextMonth'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
                                     {{ formatCurrency($projections['nextMonth']) }}
                                 </p>
                             </div>
-                            <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 {{ $projections['nextMonth'] >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 {{ $projections['nextMonth'] >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
                                 @if($projections['nextMonth'] >= 0)
-                                    <x-heroicon-o-arrow-trending-up class="w-5 h-5" />
+                                    <x-heroicon-o-arrow-trending-up class="w-4 h-4" />
                                 @else
-                                    <x-heroicon-o-arrow-trending-down class="w-5 h-5" />
+                                    <x-heroicon-o-arrow-trending-down class="w-4 h-4" />
                                 @endif
                             </div>
                         </div>
                     </div>
 
                     <!-- Dois Meses à Frente -->
-                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg p-4 border border-neutral-200/80">
+                    <div class="flex-1 flex flex-col justify-center bg-neutral-50 rounded-lg px-3 py-2.5 border border-neutral-200/80">
                         <div class="flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-sm font-medium text-neutral-500 flex items-center gap-1.5">
-                                    <x-heroicon-s-calendar class="w-4 h-4 text-neutral-400" /> Fim de {{ formatMonthYear(now()->addMonths(2)) }}
+                                <p class="text-xs font-medium text-neutral-500 flex items-center gap-1.5">
+                                    <x-heroicon-s-calendar class="w-3.5 h-3.5 text-neutral-400" /> Fim de {{ formatMonthYear(now()->addMonths(2)) }}
                                 </p>
-                                <p class="text-2xl font-bold tabular-nums mt-1 {{ $projections['afterNextMonth'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                <p class="text-lg font-bold tabular-nums mt-0.5 {{ $projections['afterNextMonth'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
                                     {{ formatCurrency($projections['afterNextMonth']) }}
                                 </p>
                             </div>
-                            <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 {{ $projections['afterNextMonth'] >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 {{ $projections['afterNextMonth'] >= 0 ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
                                 @if($projections['afterNextMonth'] >= 0)
-                                    <x-heroicon-o-arrow-trending-up class="w-5 h-5" />
+                                    <x-heroicon-o-arrow-trending-up class="w-4 h-4" />
                                 @else
-                                    <x-heroicon-o-arrow-trending-down class="w-5 h-5" />
+                                    <x-heroicon-o-arrow-trending-down class="w-4 h-4" />
                                 @endif
                             </div>
                         </div>
@@ -123,18 +123,23 @@
 
         <!-- Lado Direito (lg:col-span-1): "Saldos por Conta" -->
         <div class="hidden lg:flex lg:col-span-1 flex-col h-full">
-            <x-card class="h-full flex flex-col">
-                <h3 class="text-lg font-bold text-neutral-900 mb-4">Saldos por Conta</h3>
+            <x-card size="sm" class="h-full flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base font-bold text-neutral-900">Saldos por Conta</h3>
+                    <span class="text-sm font-bold tabular-nums text-neutral-900">
+                        {{ formatCurrency(collect($accountBalancesChart)->sum('value')) }}
+                    </span>
+                </div>
                 <x-finance.account-balances-chart :chartData="$accountBalancesChart" />
             </x-card>
         </div>
 
         <!-- Top 5 Despesas -->
         <div class="lg:col-span-1 flex flex-col h-full">
-            <x-card class="h-full flex flex-col">
-                <h3 class="text-lg font-bold text-neutral-900 mb-4">Top Despesas (30 Dias)</h3>
+            <x-card size="sm" class="h-full flex flex-col">
+                <h3 class="text-base font-bold text-neutral-900 mb-3">Top Despesas (30 Dias)</h3>
                 @if(count($topExpenseTags) > 0)
-                    <div class="space-y-2 flex-1 mt-1">
+                    <div class="space-y-1.5 flex-1">
                         @foreach($topExpenseTags as $index => $tag)
                             <x-finance.tag-list-item :index="$index + 1" :item="$tag" type="expense" :showBar="true" />
                         @endforeach
