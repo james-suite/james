@@ -16,7 +16,7 @@
     };
 
     $interactiveClasses = $isInteractive 
-        ? 't-learn hover:border-accent-ink/40 hover:bg-neutral-50 active:border-accent-ink'
+        ? 't-learn hover:border-neutral-300 hover:bg-neutral-100/70 active:border-neutral-400'
         : '';
 
     $classes = trim("$baseClasses $sizeClasses $interactiveClasses");
