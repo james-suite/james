@@ -12,11 +12,11 @@
 ])
 
 @php
-    $baseClasses = 'h-11 w-full border appearance-none text-sm rounded-xl block py-2.5 px-4 bg-white disabled:shadow-none shadow-xs focus:shadow-lg text-neutral-700 disabled:text-neutral-400 placeholder-neutral-400 disabled:placeholder-neutral-400/70 outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 transition-colors duration-300';
+    $baseClasses = 'h-11 w-full border appearance-none text-sm rounded-xl block py-2.5 px-4 bg-white disabled:shadow-none shadow-xs text-neutral-700 disabled:text-neutral-400 placeholder-neutral-400 disabled:placeholder-neutral-400/70 outline-none focus:border-accent focus:ring-3 focus:ring-accent/15 transition-[border-color,box-shadow,color] motion-duration-quick';
     $isError = $hasError || ($name && $errors->getBag($bag)->has($name));
     $errorClasses = $isError
-        ? 'border-red-500 focus:border-red-500 focus:ring-red-400/30'
-        : 'border-neutral-200';
+        ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
+        : 'border-neutral-200 not-disabled:not-focus:hover:border-neutral-300';
     $classes = $baseClasses . ' ' . $errorClasses;
 @endphp
 
@@ -88,7 +88,7 @@
     @if ($viewable)
         <div class="absolute top-0 bottom-0 flex items-center gap-x-1.5 pe-3 inset-e-0 text-xs text-neutral-400">
             <button type="button" x-on:click="show = !show" tabindex="-1"
-                class="relative items-center font-medium justify-center gap-2 whitespace-nowrap disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none h-8 text-sm rounded-md w-8 inline-flex -ms-1.5 -me-1.5 bg-transparent hover:bg-neutral-800/5 text-neutral-500 hover:text-neutral-800 transition-colors duration-300 cursor-pointer">
+                class="relative items-center font-medium justify-center gap-2 whitespace-nowrap disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none h-8 text-sm rounded-md w-8 inline-flex -ms-1.5 -me-1.5 bg-transparent hover:bg-neutral-800/5 text-neutral-500 hover:text-neutral-800 transition-colors motion-duration-quick cursor-pointer">
                 {{-- Ícone de "escondido" (olho cortado) --}}
                 <x-heroicon-o-eye-slash class="size-4" x-show="!show" />
 

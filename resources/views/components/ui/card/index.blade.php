@@ -8,7 +8,7 @@
     $tag = $href ? 'a' : $tag;
     $isInteractive = (bool) $href;
 
-    $baseClasses = 'bg-white border border-neutral-200 transition-colors motion-duration-quick motion-ease-smooth-out';
+    $baseClasses = 'bg-white border border-neutral-200 transition-[background-color,border-color] duration-180 motion-ease-smooth-out';
     
     $sizeClasses = match ($size) {
         'sm' => 'p-3 sm:p-4 rounded-lg',
@@ -16,7 +16,7 @@
     };
 
     $interactiveClasses = $isInteractive 
-        ? 'hover:border-neutral-300 hover:bg-neutral-50/50' 
+        ? 't-learn hover:border-accent-ink/40 hover:bg-neutral-50 active:border-accent-ink'
         : '';
 
     $classes = trim("$baseClasses $sizeClasses $interactiveClasses");

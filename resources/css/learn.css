@@ -1,6 +1,6 @@
 /* Transitions.dev learn-more hover adapted to James's navigation actions. */
 :root {
-    --learn-shift: 2px;
+    --learn-shift: 3px;
     --learn-in: var(--duration-fast);
     --learn-out: var(--duration-medium);
     --learn-in-ease: var(--ease-smooth-out);
@@ -11,12 +11,40 @@
     display: inline-flex;
     transform: translateX(0);
     transition:
-        transform var(--learn-out) var(--learn-out-ease);
+        transform var(--learn-out) var(--learn-out-ease),
+        color var(--duration-quick) var(--ease-out);
 }
 
-.t-learn:hover .t-learn-chevron,
 .t-learn:focus-visible .t-learn-chevron {
     transform: translateX(var(--learn-shift));
-    transition-duration: var(--learn-in);
-    transition-timing-function: var(--learn-in-ease);
+    transition-duration: var(--learn-in), var(--duration-quick);
+    transition-timing-function: var(--learn-in-ease), var(--ease-out);
+}
+
+@media (hover: hover) {
+    .t-learn:hover .t-learn-chevron {
+        transform: translateX(var(--learn-shift));
+        transition-duration: var(--learn-in), var(--duration-quick);
+        transition-timing-function: var(--learn-in-ease), var(--ease-out);
+    }
+}
+
+/* Em cards clicáveis (caixa-viva), o chevron ganha a tinta de ação. */
+a.t-learn:focus-visible .t-learn-chevron {
+    color: var(--color-accent-ink);
+}
+
+@media (hover: hover) {
+    a.t-learn:hover .t-learn-chevron {
+        color: var(--color-accent-ink);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .t-learn-chevron,
+    .t-learn:hover .t-learn-chevron,
+    .t-learn:focus-visible .t-learn-chevron {
+        transform: none;
+        transition: color var(--duration-quick) var(--ease-out);
+    }
 }

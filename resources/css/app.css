@@ -15,7 +15,7 @@
 
 /* transitions-polish — shared motion-token scale. */
 :root {
-    --scale-press: 0.99;
+    --scale-press: 0.98;
     --duration-stagger: 40ms;
     --duration-micro: 80ms;
     --duration-quick: 150ms;

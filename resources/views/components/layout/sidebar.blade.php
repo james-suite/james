@@ -45,7 +45,7 @@
 
             <button
                 type="button"
-                class="ms-auto cursor-pointer rounded-md p-1 hover:bg-neutral-200 lg:hidden"
+                class="ms-auto cursor-pointer rounded-md p-1 transition-colors motion-duration-quick hover:bg-neutral-800/5 lg:hidden"
                 aria-label="Fechar menu"
                 @click="closeMenu()"
             >
@@ -59,7 +59,7 @@
 
         <x-dropdown position="top" class="mt-auto hidden lg:block" contentClass="w-full">
             <x-slot name="trigger">
-                <button class="w-full flex items-center rounded-lg p-1 hover:bg-neutral-800/5 group cursor-pointer">
+                <button class="w-full flex items-center rounded-lg p-1 transition-colors motion-duration-quick hover:bg-neutral-800/5 group cursor-pointer">
                     <x-avatar :model="auth()->user()" />
                     <span
                         class="mx-2 text-sm font-medium truncate text-neutral-800/80 group-hover:text-neutral-800">{{ auth()->user()->name }}</span>
@@ -83,14 +83,14 @@
                 <hr class="my-1 border-neutral-200">
 
                 <a href="{{ route('settings') }}" @click="closeMenu()"
-                    class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-200">
+                    class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-neutral-700 transition-colors motion-duration-quick hover:bg-neutral-100 hover:text-neutral-900">
                     <x-heroicon-o-cog-6-tooth class="w-5 h-5" />
                     Configurações
                 </a>
                 <form method="POST" id="logout" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" @click="closeMenu()"
-                        class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-red-500 hover:bg-neutral-200 cursor-pointer">
+                        class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-red-600 transition-colors motion-duration-quick hover:bg-red-50 cursor-pointer">
                         <x-heroicon-m-arrow-right-start-on-rectangle class="w-5 h-5" />
                         Sair
                     </button>
@@ -114,7 +114,7 @@
         <button
             x-ref="menuButton"
             type="button"
-            class="cursor-pointer rounded-lg p-1 hover:bg-neutral-200"
+            class="cursor-pointer rounded-lg p-1 transition-colors motion-duration-quick hover:bg-neutral-800/5"
             aria-label="Abrir menu"
             aria-controls="main-navigation"
             :aria-expanded="open.toString()"
@@ -126,7 +126,7 @@
         <x-dropdown position="bottom-end" class="ms-auto" contentClass="w-60">
             <x-slot name="trigger">
                 <button
-                    class="w-full flex items-center rounded-lg p-1 hover:bg-neutral-800/5 group cursor-pointer gap-2">
+                    class="w-full flex items-center rounded-lg p-1 transition-colors motion-duration-quick hover:bg-neutral-800/5 group cursor-pointer gap-2">
                     <x-avatar :model="auth()->user()" />
 
                     <div class="ms-auto text-neutral-800/80 group-hover:text-neutral-800">
@@ -149,13 +149,13 @@
                 <hr class="my-1 border-neutral-200">
 
                 <a href="{{ route('settings') }}" @click="closeMenu()"
-                    class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-200">
+                    class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-neutral-700 transition-colors motion-duration-quick hover:bg-neutral-100 hover:text-neutral-900">
                     <x-heroicon-o-cog-6-tooth class="w-5 h-5" />
                     Configurações
                 </a>
 
                 <button type="submit" form="logout" @click="closeMenu()"
-                    class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-red-500 hover:bg-neutral-200 cursor-pointer">
+                    class="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-red-600 transition-colors motion-duration-quick hover:bg-red-50 cursor-pointer">
                     <x-heroicon-m-arrow-right-start-on-rectangle class="w-5 h-5" />
                     Sair
                 </button>

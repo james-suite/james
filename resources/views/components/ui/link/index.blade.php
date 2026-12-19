@@ -5,7 +5,7 @@
 
 @php
     $baseClasses =
-        'font-semibold transition-colors duration-300 text-neutral-700 decoration-neutral-700/30 hover:decoration-neutral-700';
+        'font-semibold transition-colors motion-duration-quick text-neutral-700 decoration-neutral-700/30 hover:text-neutral-900 hover:decoration-accent-ink';
 
     // Classes de variante (com ou sem sublinhado inicial)
     $variantClasses = match ($variant) {

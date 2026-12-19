@@ -8,10 +8,10 @@
 
 @php
     $baseClasses =
-        'h-11 w-full border appearance-none text-sm rounded-xl block py-2.5 px-4 bg-white disabled:shadow-none shadow-xs focus:shadow-lg text-neutral-700 disabled:text-neutral-400 placeholder-neutral-400 disabled:placeholder-neutral-400/70 outline-none focus:border-accent focus:ring-2 focus:ring-accent/40 transition-colors duration-300';
+        'h-11 w-full border appearance-none text-sm rounded-xl block py-2.5 px-4 bg-white disabled:shadow-none shadow-xs text-neutral-700 disabled:text-neutral-400 placeholder-neutral-400 disabled:placeholder-neutral-400/70 outline-none focus:border-accent focus:ring-3 focus:ring-accent/15 transition-[border-color,box-shadow,color] motion-duration-quick';
     $errorClasses = $errors->has($name)
-        ? 'border-red-500 focus:border-red-500 focus:ring-red-400/30'
-        : 'border-neutral-200';
+        ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
+        : 'border-neutral-200 not-disabled:not-focus:hover:border-neutral-300';
     $classes = $baseClasses . ' ' . $errorClasses;
 @endphp
 

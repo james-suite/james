@@ -5,7 +5,7 @@
 ])
 
 @php
-    $classes = 'w-10 h-12 text-center text-lg font-semibold border appearance-none rounded-xl bg-white disabled:shadow-none shadow-xs focus:shadow-lg text-neutral-700 disabled:text-neutral-400 placeholder-neutral-400 disabled:placeholder-neutral-400/70 outline-none focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/40 transition-colors duration-300 border-neutral-200';
+    $classes = 'w-10 h-12 text-center text-lg font-semibold border appearance-none rounded-xl bg-white disabled:shadow-none shadow-xs text-neutral-700 disabled:text-neutral-400 placeholder-neutral-400 disabled:placeholder-neutral-400/70 outline-none focus:border-accent focus:ring-3 focus:ring-accent/15 transition-[border-color,box-shadow,color] motion-duration-quick border-neutral-200';
 @endphp
 
 <div x-data="{

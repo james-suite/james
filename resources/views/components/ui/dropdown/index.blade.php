@@ -103,7 +103,7 @@
             'is-closing': closing,
         }"
         @class([
-        't-dropdown absolute z-50 rounded-lg border border-neutral-200 bg-white p-1',
+        't-dropdown absolute z-50 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg shadow-neutral-900/5',
         $dropdownPosition,
         $contentClass,
     ])>
