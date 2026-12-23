@@ -23,12 +23,17 @@ class FinancialCreditCardInvoiceController extends Controller
         // Ensure invoice belongs to card
         abort_unless($invoice->financial_credit_card_id === $card->id, 404);
 
+        $invoice->setAttribute('total_amount', $invoice->total());
+        $invoice->setRelation('creditCard', $card);
+
         $transactions = $invoice->transactions()
-            ->with(['account', 'invoice.creditCard', 'media', 'tags'])
+            ->with(['account', 'media', 'tags'])
             ->latest('date')
             ->latest('updated_at')
             ->paginate(100)
             ->withQueryString();
+
+        $transactions->each(fn ($transaction) => $transaction->setRelation('invoice', $invoice));
 
         $previousInvoice = $card->invoices()
             ->where('reference_month', '<', $invoice->reference_month)

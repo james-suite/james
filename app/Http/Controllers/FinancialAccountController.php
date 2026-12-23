@@ -132,17 +132,20 @@ class FinancialAccountController extends Controller
      */
     public function show(FinancialAccount $financialAccount): View
     {
-        $account = FinancialAccount::withBalance()->findOrFail($financialAccount->id);
-
-        $globalIncome = $account->transactions()
-            ->where('type', 'income')
+        $totals = $financialAccount->transactions()
             ->posted()
-            ->sum('amount');
+            ->toBase()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as income,
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense
+            ")
+            ->first();
 
-        $globalExpense = $account->transactions()
-            ->where('type', 'expense')
-            ->posted()
-            ->sum('amount');
+        $globalIncome = (float) $totals->income;
+        $globalExpense = (float) $totals->expense;
+
+        $financialAccount->setAttribute('balance', $globalIncome - $globalExpense);
+        $account = $financialAccount;
 
         $creditCards = $account->creditCards()
             ->withUsedLimit()
@@ -151,7 +154,7 @@ class FinancialAccountController extends Controller
             }])
             ->get();
 
-        $activeCardsCount = $account->creditCards()->active()->count();
+        $activeCardsCount = $creditCards->whereNull('archived_at')->count();
         $activeRecurrencesCount = $account->recurrences()->count();
 
         return view('finance.accounts.show', compact(

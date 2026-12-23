@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\FinancialAccount;
 use App\Models\FinancialCreditCardInvoice;
 use App\Models\FinancialTransaction;
-use App\Services\FinanceDashboardService;
 use App\Services\ReportsService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -19,12 +18,13 @@ class ReportsController extends Controller
     {
         $period = $request->input('period', 'all_time');
         $accountId = $request->input('account');
+        $accounts = FinancialAccount::withBalance()->orderBy('name')->get();
 
         $accountIds = null;
         if ($accountId) {
             if (str_starts_with($accountId, 'type:')) {
                 $type = substr($accountId, 5);
-                $accountIds = FinancialAccount::where('type', $type)->pluck('id')->toArray();
+                $accountIds = $accounts->filter(fn (FinancialAccount $a): bool => $a->type->value === $type)->pluck('id')->all();
             } else {
                 $accountIds = [$accountId];
             }
@@ -36,11 +36,13 @@ class ReportsController extends Controller
             $startDate = Carbon::parse($request->input('startDate'))->startOfDay();
             $endDate = Carbon::parse($request->input('endDate'))->endOfDay();
         } elseif ($period === 'all_time') {
-            $minDate = FinancialTransaction::withoutDrafts()->min('date');
-            $startDate = $minDate ? Carbon::parse($minDate)->startOfDay() : $now->copy()->subYears(5)->startOfDay();
+            $dateBounds = FinancialTransaction::withoutDrafts()
+                ->toBase()
+                ->selectRaw('MIN(date) as min_date, MAX(date) as max_date')
+                ->first();
+            $startDate = $dateBounds?->min_date ? Carbon::parse($dateBounds->min_date)->startOfDay() : $now->copy()->subYears(5)->startOfDay();
             $maxInvoiceDate = FinancialCreditCardInvoice::max('due_date');
-            $maxTransactionDate = FinancialTransaction::withoutDrafts()->max('date');
-            $maxDate = max($maxInvoiceDate, $maxTransactionDate, $now->format('Y-m-d'));
+            $maxDate = max($maxInvoiceDate, $dateBounds?->max_date, $now->format('Y-m-d'));
             $endDate = Carbon::parse($maxDate)->endOfDay();
         } elseif ($period === 'until_today') {
             $minDate = FinancialTransaction::withoutDrafts()->min('date');
@@ -76,7 +78,6 @@ class ReportsController extends Controller
             $endDate = $now->copy()->endOfMonth();
         }
 
-        $accounts = FinancialAccount::orderBy('name')->get();
         $selectedTagId = $request->filled('tag_id') ? $request->integer('tag_id') : null;
         $reportData = $this->reportsService->getAll(
             $startDate,
@@ -112,7 +113,15 @@ class ReportsController extends Controller
 
         $accountBalancesChart = [];
         if (empty($accountId) || str_starts_with($accountId, 'type:')) {
-            $accountBalancesChart = app(FinanceDashboardService::class)->getAccountBalancesChart($accountIds, true);
+            $chartAccounts = $accountIds ? $accounts->whereIn('id', $accountIds) : $accounts;
+            $accountBalancesChart = $chartAccounts
+                ->filter(fn (FinancialAccount $account): bool => $account->balance > 0)
+                ->map(fn (FinancialAccount $account): array => [
+                    'value' => round($account->balance, 2),
+                    'name' => $account->name,
+                ])
+                ->values()
+                ->toArray();
         }
 
         $mobileCategories = collect([

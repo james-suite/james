@@ -95,12 +95,12 @@ class SettlementController extends Controller
         $groups = ContactGroup::orderBy('name')->get();
 
         $hasArchived = ContactSettlementArchive::exists();
-        $hasHistory = Settlement::exists();
+        $hasHistory = (! $showArchived && $contacts->contains(fn (Contact $contact): bool => $contact->settlements->isNotEmpty()))
+            || Settlement::exists();
         $hasGroups = SettlementGroup::exists();
 
         // Obter todas as chaves PIX (apenas o valor, ignorando os rótulos) das contas financeiras do usuário
         $pixKeys = FinancialAccount::whereNotNull('pix_keys')
-            ->get()
             ->pluck('pix_keys')
             ->flatten(1)
             ->pluck('value')
@@ -161,7 +161,6 @@ class SettlementController extends Controller
         }
 
         $pixKeys = FinancialAccount::whereNotNull('pix_keys')
-            ->get()
             ->pluck('pix_keys')
             ->flatten(1)
             ->pluck('value')

@@ -30,7 +30,7 @@ class DashboardController extends Controller
             'settlementSummary' => $settlements['summary'],
             'settlements' => $settlements['items'],
             'contactCount' => Contact::count(),
-            'unreadNotificationCount' => $user->unreadNotifications()->count(),
+            'unreadNotificationCount' => $user->unreadNotificationsCount(),
             'recentNotifications' => $user->unreadNotifications()->latest()->limit(3)->get(),
         ]);
     }

@@ -70,8 +70,15 @@ class FinancialCreditCardController extends Controller
     public function show(FinancialCreditCard $card): View
     {
         $invoices = $card->invoices()
+            ->withTotalAmount()
             ->orderBy('reference_month', 'desc')
             ->get();
+
+        $usedLimit = (float) $invoices
+            ->whereNull('paid_at')
+            ->sum(fn (FinancialCreditCardInvoice $invoice): float => max(0, $invoice->total() - (float) $invoice->amount_paid));
+
+        $card->setAttribute('used_limit', $usedLimit);
 
         $unpaidInvoicesCount = $invoices->whereNull('paid_at')->count();
         $activeRecurrencesCount = $card->recurrences()->count();

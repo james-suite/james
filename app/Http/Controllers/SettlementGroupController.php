@@ -54,11 +54,11 @@ class SettlementGroupController extends Controller
 
         abort_if(empty($contactIds), 404);
 
-        $contacts = Contact::with('media')->whereIn('id', $contactIds)->get();
+        $allContacts = Contact::with('media')->orderBy('name')->get();
+        $contacts = $allContacts->whereIn('id', $contactIds)->values();
 
         abort_if($contacts->isEmpty(), 404);
 
-        $allContacts = Contact::with('media')->orderBy('name')->get();
         $accounts = FinancialAccount::active()->orderBy('name')->get();
         $cards = FinancialCreditCard::active()->orderBy('name')->get();
         $tags = FinancialTag::orderBy('name')->get()->map(function ($tag) {

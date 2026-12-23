@@ -358,9 +358,20 @@ class ReportsService
         }
 
         // Cash-basis: exclude CC invoice transactions (their cash impact is via the payment transaction).
-        $cashFlows = $tagId === null
-            ? $this->getCashFlows($startDate, $endDate, $accountIds)
-            : collect($this->getFilteredCashFlows($transactions, $startDate, $endDate));
+        if ($tagId === null) {
+            $cashFlows = [];
+            foreach ($transactions as $transaction) {
+                if (($transaction->is_virtual ?? false) || $transaction->financial_credit_card_invoice_id !== null) {
+                    continue;
+                }
+
+                $date = Carbon::parse($transaction->date)->format('Y-m-d');
+                $cashFlows[$date] ??= ['income' => 0.0, 'expense' => 0.0];
+                $cashFlows[$date][$transaction->type === 'income' ? 'income' : 'expense'] += (float) $transaction->amount;
+            }
+        } else {
+            $cashFlows = $this->getFilteredCashFlows($transactions, $startDate, $endDate);
+        }
 
         $virtuals = $transactions->where('is_virtual', true);
 
@@ -600,25 +611,6 @@ class ReportsService
             'totalExpense' => $primaryTotalExp,
             'totalIncome' => $primaryTotalInc,
         ];
-    }
-
-    private function getCashFlows(Carbon $startDate, Carbon $endDate, ?array $accountIds = null): Collection
-    {
-        $query = FinancialTransaction::forAccounts($accountIds)
-            ->withoutDrafts()
-            ->whereNull('financial_credit_card_invoice_id')
-            ->whereBetween('date', [$startDate, $endDate]);
-
-        if (empty($accountIds)) {
-            $query->withoutTransfers();
-        }
-
-        return $query->selectRaw('date')
-            ->selectRaw("SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END) as income")
-            ->selectRaw("SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END) as expense")
-            ->groupBy('date')
-            ->get()
-            ->keyBy(fn ($flow): string => Carbon::parse($flow->date)->format('Y-m-d'));
     }
 
     /**

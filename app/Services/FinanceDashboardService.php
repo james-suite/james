@@ -21,6 +21,8 @@ class FinanceDashboardService
 
     private ?Collection $creditCardsCache = null;
 
+    private ?Collection $invoicesCache = null;
+
     private function getAccounts(): Collection
     {
         if ($this->accountsCache === null) {
@@ -54,13 +56,43 @@ class FinanceDashboardService
         return $this->activeRecurrencesCache;
     }
 
+    private function getAllInvoices(): Collection
+    {
+        if ($this->invoicesCache === null) {
+            $this->invoicesCache = FinancialCreditCardInvoice::withTotalAmount()->get();
+        }
+
+        return $this->invoicesCache;
+    }
+
+    private function getInvoices(bool $includeInvestments): Collection
+    {
+        $invoices = $this->getAllInvoices();
+
+        if (! $includeInvestments) {
+            $investmentCardIds = $this->getCreditCards()
+                ->filter(fn ($card) => $card->financialAccount?->type === FinancialAccountType::Investment)
+                ->pluck('id')
+                ->all();
+
+            if ($investmentCardIds !== []) {
+                $invoices = $invoices->reject(fn ($inv) => in_array($inv->financial_credit_card_id, $investmentCardIds, true));
+            }
+        }
+
+        return $invoices;
+    }
+
     private function getCreditCards(): Collection
     {
         if ($this->creditCardsCache === null) {
+            $invoicesByCard = $this->getAllInvoices()->groupBy('financial_credit_card_id');
+
             $this->creditCardsCache = FinancialCreditCard::withUsedLimit()
-                ->with(['invoices' => fn ($q) => $q->withTotalAmount()])
                 ->get()
-                ->each(function ($card) {
+                ->each(function ($card) use ($invoicesByCard) {
+                    $card->setRelation('invoices', $invoicesByCard->get($card->id, collect()));
+
                     if ($card->financial_account_id) {
                         $card->setRelation('financialAccount', $this->getAccounts()->firstWhere('id', $card->financial_account_id));
                     } else {
@@ -89,28 +121,28 @@ class FinanceDashboardService
 
         $creditCardDebt = $this->getOpenInvoicesTotalForPeriod(null, null, $includeInvestments);
 
-        $otherDebtsQuery = FinancialTransaction::pending()
-            ->expenses()
-            ->withoutInvoice();
+        $summaryQuery = FinancialTransaction::query()
+            ->whereIn('status', [TransactionStatus::Posted, TransactionStatus::Pending]);
 
-        $this->applyTransferScope($otherDebtsQuery, $includeInvestments);
+        $this->applyTransferScope($summaryQuery, $includeInvestments);
 
-        $otherDebts = $otherDebtsQuery->sum('amount');
+        $totals = $summaryQuery->toBase()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN status = ? AND type = 'income' THEN amount ELSE 0 END), 0) as income,
+                COALESCE(SUM(CASE WHEN status = ? AND type = 'expense' THEN amount ELSE 0 END), 0) as expense,
+                COALESCE(SUM(CASE WHEN status = ? AND type = 'expense' AND financial_credit_card_invoice_id IS NULL THEN amount ELSE 0 END), 0) as other_debts
+            ", [
+                TransactionStatus::Posted->value,
+                TransactionStatus::Posted->value,
+                TransactionStatus::Pending->value,
+            ])
+            ->first();
+
+        $otherDebts = (float) $totals->other_debts;
 
         $finiteRecurrencesDebt = $this->getFiniteExpenseRecurrencesTotal($includeInvestments);
 
         $netBalance = $accountBalance - $creditCardDebt - $otherDebts - $finiteRecurrencesDebt;
-
-        $totalsQuery = FinancialTransaction::posted();
-
-        $this->applyTransferScope($totalsQuery, $includeInvestments);
-
-        $totals = $totalsQuery->toBase()
-            ->selectRaw("
-                COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as income,
-                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense
-            ")
-            ->first();
 
         $income = (float) $totals->income;
         $expense = (float) $totals->expense;
@@ -159,8 +191,31 @@ class FinanceDashboardService
 
         $accountBalance = $this->getAccountBalance($includeInvestments);
 
+        $pendingQuery = FinancialTransaction::forPeriod($startOfMonth, $afterNextMonthEnd)
+            ->pending()
+            ->withoutInvoice();
+
+        $this->applyTransferScope($pendingQuery, $includeInvestments);
+
+        $pendingTotals = $pendingQuery->toBase()
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? AND type = 'income' THEN amount ELSE 0 END), 0) as current_income,
+                COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? AND type = 'expense' THEN amount ELSE 0 END), 0) as current_expense,
+                COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? AND type = 'income' THEN amount ELSE 0 END), 0) as next_income,
+                COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? AND type = 'expense' THEN amount ELSE 0 END), 0) as next_expense,
+                COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? AND type = 'income' THEN amount ELSE 0 END), 0) as after_next_income,
+                COALESCE(SUM(CASE WHEN date BETWEEN ? AND ? AND type = 'expense' THEN amount ELSE 0 END), 0) as after_next_expense
+            ", [
+                $startOfMonth, $endOfMonth,
+                $startOfMonth, $endOfMonth,
+                $nextMonthStart, $nextMonthEnd,
+                $nextMonthStart, $nextMonthEnd,
+                $afterNextMonthStart, $afterNextMonthEnd,
+                $afterNextMonthStart, $afterNextMonthEnd,
+            ])
+            ->first();
+
         // --- Mês Atual (Projeção) ---
-        $pendingCurrent = $this->getPendingTotalsForPeriod($startOfMonth, $endOfMonth, $includeInvestments);
         $openInvoicesCurrent = $this->getOpenInvoicesTotalForPeriod($startOfMonth, $endOfMonth, $includeInvestments);
 
         // Recorrências do mês atual (ainda não materializadas)
@@ -190,11 +245,10 @@ class FinanceDashboardService
         $recurrencesExpenseCurrent = $recurrencesCurrent->where('type', 'expense')->sum('amount');
 
         $projectionCurrentMonth = $accountBalance
-            + (float) $pendingCurrent->income + $recurrencesIncomeCurrent
-            - (float) $pendingCurrent->expense - $openInvoicesCurrent - $recurrencesExpenseCurrent;
+            + (float) $pendingTotals->current_income + $recurrencesIncomeCurrent
+            - (float) $pendingTotals->current_expense - $openInvoicesCurrent - $recurrencesExpenseCurrent;
 
         // --- Próximo Mês (Projeção) ---
-        $pendingNext = $this->getPendingTotalsForPeriod($nextMonthStart, $nextMonthEnd, $includeInvestments);
         $openInvoicesNext = $this->getOpenInvoicesTotalForPeriod($nextMonthStart, $nextMonthEnd, $includeInvestments);
 
         // Recorrências do próximo mês (filtradas do cache)
@@ -226,11 +280,10 @@ class FinanceDashboardService
         $recurrencesExpenseNext = $recurrencesNext->where('type', 'expense')->sum('amount');
 
         $projectionNextMonth = $projectionCurrentMonth
-            + (float) $pendingNext->income + $recurrencesIncomeNext
-            - (float) $pendingNext->expense - $openInvoicesNext - $recurrencesExpenseNext;
+            + (float) $pendingTotals->next_income + $recurrencesIncomeNext
+            - (float) $pendingTotals->next_expense - $openInvoicesNext - $recurrencesExpenseNext;
 
         // --- Dois Meses à Frente (Projeção) ---
-        $pendingAfterNext = $this->getPendingTotalsForPeriod($afterNextMonthStart, $afterNextMonthEnd, $includeInvestments);
         $openInvoicesAfterNext = $this->getOpenInvoicesTotalForPeriod($afterNextMonthStart, $afterNextMonthEnd, $includeInvestments);
 
         $recurrencesAfterNext = $this->getActiveRecurrences()
@@ -261,8 +314,8 @@ class FinanceDashboardService
         $recurrencesExpenseAfterNext = $recurrencesAfterNext->where('type', 'expense')->sum('amount');
 
         $projectionAfterNextMonth = $projectionNextMonth
-            + (float) $pendingAfterNext->income + $recurrencesIncomeAfterNext
-            - (float) $pendingAfterNext->expense - $openInvoicesAfterNext - $recurrencesExpenseAfterNext;
+            + (float) $pendingTotals->after_next_income + $recurrencesIncomeAfterNext
+            - (float) $pendingTotals->after_next_expense - $openInvoicesAfterNext - $recurrencesExpenseAfterNext;
 
         return [
             'currentMonth' => $projectionCurrentMonth,
@@ -271,35 +324,16 @@ class FinanceDashboardService
         ];
     }
 
-    private function getPendingTotalsForPeriod(Carbon $start, Carbon $end, bool $includeInvestments): object
-    {
-        $query = FinancialTransaction::forPeriod($start, $end)
-            ->pending()
-            ->withoutInvoice();
-
-        $this->applyTransferScope($query, $includeInvestments);
-
-        return $query->toBase()
-            ->selectRaw("
-                COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) as income,
-                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) as expense
-            ")
-            ->first();
-    }
-
     private function getOpenInvoicesTotalForPeriod(?Carbon $start = null, ?Carbon $end = null, bool $includeInvestments = false): float
     {
-        $query = FinancialCreditCardInvoice::unpaid()->withTotalAmount();
-
-        if (! $includeInvestments) {
-            $query->withoutInvestments();
-        }
+        $invoices = $this->getInvoices($includeInvestments)
+            ->filter(fn (FinancialCreditCardInvoice $invoice): bool => $invoice->paid_at === null);
 
         if ($start && $end) {
-            $query->dueBetween($start, $end);
+            $invoices = $invoices->filter(fn (FinancialCreditCardInvoice $invoice): bool => $invoice->due_date->between($start, $end));
         }
 
-        return (float) $query->get()->sum(fn ($invoice) => max(0, $invoice->total() - $invoice->amount_paid));
+        return (float) $invoices->sum(fn ($invoice) => max(0, $invoice->total() - $invoice->amount_paid));
     }
 
     public function getAccountBalancesChart(?array $accountIds = null, bool $includeInvestments = false): array
@@ -398,16 +432,8 @@ class FinanceDashboardService
                 return $t;
             });
 
-        $openInvoicesQuery = FinancialCreditCardInvoice::withTotalAmount()
-            ->dueBetween($referenceDate, $endDate)
-            ->unpaid();
-
-        if (! $includeInvestments) {
-            $openInvoicesQuery->withoutInvestments();
-        }
-
-        $openInvoices = $openInvoicesQuery
-            ->get()
+        $openInvoices = $this->getInvoices($includeInvestments)
+            ->filter(fn (FinancialCreditCardInvoice $inv): bool => $inv->paid_at === null && $inv->due_date->between($referenceDate, $endDate))
             ->map(function ($inv) {
                 $inv->setRelation('creditCard', $this->getCreditCards()->firstWhere('id', $inv->financial_credit_card_id));
                 $t = new FinancialTransaction([
@@ -684,15 +710,9 @@ class FinanceDashboardService
      */
     private function getInvoiceInitialBalance(Carbon $startDate, bool $includeInvestments): float
     {
-        $query = FinancialCreditCardInvoice::withTotalAmount();
-
-        if (! $includeInvestments) {
-            $query->withoutInvestments();
-        }
-
         $total = 0.0;
 
-        foreach ($query->get() as $invoice) {
+        foreach ($this->getInvoices($includeInvestments) as $invoice) {
             $invoiceTotal = (float) $invoice->total();
 
             if ($invoiceTotal <= 0) {
@@ -722,15 +742,9 @@ class FinanceDashboardService
      */
     private function getInvoicePeriodFlows(Carbon $startDate, Carbon $endDate, bool $includeInvestments): array
     {
-        $query = FinancialCreditCardInvoice::withTotalAmount();
-
-        if (! $includeInvestments) {
-            $query->withoutInvestments();
-        }
-
         $flows = [];
 
-        foreach ($query->get() as $invoice) {
+        foreach ($this->getInvoices($includeInvestments) as $invoice) {
             $invoiceTotal = (float) $invoice->total();
 
             if ($invoiceTotal <= 0) {

@@ -32,6 +32,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function unreadNotificationsCount(): int
+    {
+        return once(fn (): int => $this->unreadNotifications()->count());
+    }
+
     protected static array $recordEvents = ['created', 'updated', 'deleted'];
 
     public function getActivitylogOptions(): LogOptions
