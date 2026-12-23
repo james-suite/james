@@ -1,8 +1,8 @@
 @php
-    $singleAccountId = $accounts->count() === 1 ? $accounts->first()->id : null;
+    $defaultAccountId = $defaultAccountId ?? ($accounts->count() === 1 ? $accounts->first()->id : null);
     $selectedAccountId = old(
         'financial_account_id',
-        isset($card) ? ($card->financial_account_id ?? $singleAccountId) : $singleAccountId,
+        isset($card) ? ($card->financial_account_id ?? $defaultAccountId) : $defaultAccountId,
     );
 @endphp
 

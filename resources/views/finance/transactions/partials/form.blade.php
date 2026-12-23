@@ -1,10 +1,10 @@
 @php
-    $singleAccountId = $accounts->count() === 1 ? $accounts->first()->id : null;
-    $singleCardId = $cards->count() === 1 ? $cards->first()->id : null;
+    $defaultAccountId = $defaultAccountId ?? ($accounts->count() === 1 ? $accounts->first()->id : null);
+    $defaultCardId = $defaultCardId ?? ($cards->count() === 1 ? $cards->first()->id : null);
     $existingAccountId = isset($transaction) ? $transaction->financial_account_id : null;
     $existingCardId = isset($transaction) ? optional($transaction->invoice)->financial_credit_card_id : null;
-    $selectedAccountId = old('financial_account_id', $existingAccountId ?? $singleAccountId);
-    $selectedCardId = old('financial_credit_card_id', $existingCardId ?? $singleCardId);
+    $selectedAccountId = old('financial_account_id', $existingAccountId ?? $defaultAccountId);
+    $selectedCardId = old('financial_credit_card_id', $existingCardId ?? $defaultCardId);
 @endphp
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">

@@ -49,6 +49,8 @@ class FinancialRecurrenceController extends Controller
     {
         $accounts = FinancialAccount::active()->orderBy('name')->get();
         $cards = FinancialCreditCard::active()->orderBy('name')->get();
+        $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
+        $defaultCardId = FinancialCreditCard::mostUsedRecentId($cards);
         $tags = FinancialTag::orderBy('name')->get()->map(function ($tag) {
             return [
                 'id' => $tag->id,
@@ -58,7 +60,7 @@ class FinancialRecurrenceController extends Controller
             ];
         });
 
-        return view('finance.recurrences.create', compact('accounts', 'cards', 'tags'));
+        return view('finance.recurrences.create', compact('accounts', 'cards', 'tags', 'defaultAccountId', 'defaultCardId'));
     }
 
     /**

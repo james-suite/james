@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -102,6 +103,34 @@ class FinancialAccount extends Model
     public function scopeWithoutInvestments(Builder $query): void
     {
         $query->where('type', '!=', FinancialAccountType::Investment);
+    }
+
+    /**
+     * Resolve the most used account ID within the given recent window (or the only one available).
+     *
+     * @param  Collection<int, self>  $accounts
+     */
+    public static function mostUsedRecentId(Collection $accounts, int $days = 90): ?int
+    {
+        if ($accounts->isEmpty()) {
+            return null;
+        }
+
+        if ($accounts->count() === 1) {
+            return (int) $accounts->first()->id;
+        }
+
+        $id = FinancialTransaction::query()
+            ->withoutDrafts()
+            ->whereIn('financial_account_id', $accounts->pluck('id'))
+            ->where('date', '>=', now()->subDays($days))
+            ->toBase()
+            ->select('financial_account_id')
+            ->groupBy('financial_account_id')
+            ->orderByRaw('COUNT(*) DESC, MAX(date) DESC')
+            ->value('financial_account_id');
+
+        return $id !== null ? (int) $id : null;
     }
 
     protected static array $recordEvents = ['created', 'updated', 'deleted', 'restored', 'forceDeleted'];

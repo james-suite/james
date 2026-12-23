@@ -99,6 +99,8 @@ class FinancialTransactionController extends Controller
     {
         $accounts = FinancialAccount::active()->orderBy('name')->get();
         $cards = FinancialCreditCard::active()->orderBy('name')->get();
+        $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
+        $defaultCardId = FinancialCreditCard::mostUsedRecentId($cards);
         $tags = FinancialTag::orderBy('name')->get()->map(function ($tag) {
             return [
                 'id' => $tag->id,
@@ -108,7 +110,7 @@ class FinancialTransactionController extends Controller
             ];
         });
 
-        return view('finance.transactions.create', compact('accounts', 'cards', 'tags'));
+        return view('finance.transactions.create', compact('accounts', 'cards', 'tags', 'defaultAccountId', 'defaultCardId'));
     }
 
     public function store(StoreFinancialTransactionRequest $request): RedirectResponse

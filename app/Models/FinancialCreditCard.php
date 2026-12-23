@@ -263,6 +263,40 @@ class FinancialCreditCard extends Model
         });
     }
 
+    /**
+     * Resolve the most used credit card ID within the given recent window (or the only one available).
+     *
+     * @param  Collection<int, self>  $cards
+     */
+    public static function mostUsedRecentId(Collection $cards, int $days = 90): ?int
+    {
+        if ($cards->isEmpty()) {
+            return null;
+        }
+
+        if ($cards->count() === 1) {
+            return (int) $cards->first()->id;
+        }
+
+        $id = FinancialTransaction::query()
+            ->withoutDrafts()
+            ->join(
+                'financial_credit_card_invoices',
+                'financial_transactions.financial_credit_card_invoice_id',
+                '=',
+                'financial_credit_card_invoices.id'
+            )
+            ->whereIn('financial_credit_card_invoices.financial_credit_card_id', $cards->pluck('id'))
+            ->where('financial_transactions.date', '>=', now()->subDays($days))
+            ->toBase()
+            ->select('financial_credit_card_invoices.financial_credit_card_id')
+            ->groupBy('financial_credit_card_invoices.financial_credit_card_id')
+            ->orderByRaw('COUNT(*) DESC, MAX(financial_transactions.date) DESC')
+            ->value('financial_credit_card_invoices.financial_credit_card_id');
+
+        return $id !== null ? (int) $id : null;
+    }
+
     protected static array $recordEvents = ['created', 'updated', 'deleted', 'restored', 'forceDeleted'];
 
     public function getActivitylogOptions(): LogOptions

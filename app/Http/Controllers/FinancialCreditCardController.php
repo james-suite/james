@@ -45,8 +45,9 @@ class FinancialCreditCardController extends Controller
     public function create(): View
     {
         $accounts = FinancialAccount::active()->orderBy('name')->get();
+        $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
 
-        return view('finance.cards.create', compact('accounts'));
+        return view('finance.cards.create', compact('accounts', 'defaultAccountId'));
     }
 
     /**
