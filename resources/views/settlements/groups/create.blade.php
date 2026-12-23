@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.settlements>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <x-breadcrumbs>
             <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
@@ -173,4 +173,4 @@
     </div>
 
     <x-form-actions fallback="{{ route('settlements.index') }}" form="split-form" submitText="Dividir Conta" mobile />
-</x-layouts.app>
+</x-layouts.settlements>

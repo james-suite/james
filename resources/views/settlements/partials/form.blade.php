@@ -1,23 +1,23 @@
 @php
-    $singleAccountId = $accounts->count() === 1 ? $accounts->first()->id : null;
-    $singleCardId = $cards->count() === 1 ? $cards->first()->id : null;
+    $defaultAccountId = $defaultAccountId ?? ($accounts->count() === 1 ? $accounts->first()->id : null);
+    $defaultCardId = $defaultCardId ?? ($cards->count() === 1 ? $cards->first()->id : null);
     $existingAccountId = isset($settlement) && $settlement->financialTransaction
         ? $settlement->financialTransaction->financial_account_id
         : null;
     $existingCardId = isset($settlement) && $settlement->financialTransaction
         ? optional($settlement->financialTransaction->invoice)->financial_credit_card_id
         : null;
-    $selectedAccountId = old('financial_account_id', $existingAccountId ?? $singleAccountId);
-    $selectedCardId = old('financial_credit_card_id', $existingCardId ?? $singleCardId);
+    $selectedAccountId = old('financial_account_id', $existingAccountId ?? $defaultAccountId);
+    $selectedCardId = old('financial_credit_card_id', $existingCardId ?? $defaultCardId);
 @endphp
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
     
     <!-- Left Column: Main Data -->
-    <div class="lg:col-span-8 flex flex-col gap-4 sm:gap-6 order-last lg:order-first">
+    <div class="lg:col-span-8 flex flex-col gap-4 sm:gap-6">
         <x-card>
             <div class="flex flex-col gap-4 sm:gap-6">
-                <x-form-input label="Descrição" name="description" x-model="description" placeholder="Descrição" autofocus />
+                <x-form-input label="Descrição" name="description" placeholder="Ex: Almoço de sexta, Uber..." autofocus x-model="description" />
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start">
                     <div>
@@ -34,7 +34,7 @@
     </div>
 
     <!-- Right Column: Configurações -->
-    <div class="lg:col-span-4 flex flex-col order-first lg:order-last">
+    <div class="lg:col-span-4 flex flex-col">
         <x-card class="space-y-6">
             <h3 class="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-4">Configurações</h3>
 
@@ -42,8 +42,16 @@
             <x-radio-block-group legend="Tipo do Acerto">
                 @foreach(\App\Enums\SettlementType::cases() as $stype)
                     @php
-                        $activeColor = $stype->color() === 'green' ? 'peer-checked:text-emerald-600' : 'peer-checked:text-red-600';
-                        $inactiveColor = $stype->color() === 'green' ? 'text-emerald-600 hover:text-emerald-700' : 'text-red-600 hover:text-red-700';
+                        $activeColor = match ($stype->color()) {
+                            'green' => 'peer-checked:text-emerald-600',
+                            'accent' => 'peer-checked:text-accent',
+                            default => 'peer-checked:text-red-600',
+                        };
+                        $inactiveColor = match ($stype->color()) {
+                            'green' => 'text-emerald-600 hover:text-emerald-700',
+                            'accent' => 'text-accent hover:text-accent',
+                            default => 'text-red-600 hover:text-red-700',
+                        };
                     @endphp
                     <x-radio-block 
                         name="type" 

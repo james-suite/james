@@ -1,14 +1,14 @@
 @php
-    $singleAccountId = $accounts->count() === 1 ? $accounts->first()->id : null;
-    $singleCardId = $cards->count() === 1 ? $cards->first()->id : null;
+    $defaultAccountId = $defaultAccountId ?? ($accounts->count() === 1 ? $accounts->first()->id : null);
+    $defaultCardId = $defaultCardId ?? ($cards->count() === 1 ? $cards->first()->id : null);
     $existingAccountId = isset($settlementGroup) && $settlementGroup->financialTransaction
         ? $settlementGroup->financialTransaction->financial_account_id
         : null;
     $existingCardId = isset($settlementGroup) && $settlementGroup->financialTransaction && $settlementGroup->financialTransaction->invoice
         ? $settlementGroup->financialTransaction->invoice->financial_credit_card_id
         : null;
-    $selectedAccountId = old('financial_account_id', $existingAccountId ?? $singleAccountId);
-    $selectedCardId = old('financial_credit_card_id', $existingCardId ?? $singleCardId);
+    $selectedAccountId = old('financial_account_id', $existingAccountId ?? $defaultAccountId);
+    $selectedCardId = old('financial_credit_card_id', $existingCardId ?? $defaultCardId);
     $calculatedFieldClasses = 'flex h-11 w-full items-center rounded-xl border border-neutral-200 bg-neutral-100 px-4 text-sm font-medium text-neutral-500 shadow-xs';
     $calculatedAmountClasses = $calculatedFieldClasses . ' justify-end text-neutral-700';
 @endphp
@@ -17,11 +17,11 @@
 
 
     <!-- Left Column: Main Data -->
-    <div class="lg:col-span-8 flex flex-col gap-4 sm:gap-6 order-last lg:order-first">
+    <div class="lg:col-span-8 flex flex-col gap-4 sm:gap-6">
         <!-- Dados Gerais -->
         <x-card>
             <div class="flex flex-col gap-4 sm:gap-6">
-                <x-form-input label="Descrição" name="description" :value="old('description', isset($settlementGroup) ? $settlementGroup->description : '')" placeholder="Descrição" autofocus />
+                <x-form-input label="Descrição" name="description" :value="old('description', isset($settlementGroup) ? $settlementGroup->description : '')" placeholder="Ex: Jantar, viagem, presente..." autofocus />
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start">
                     <div>
@@ -52,7 +52,7 @@
                     <x-button
                         type="button"
                         color="outline"
-                        class="min-h-9! py-1.5! px-3! text-xs! bg-white"
+                        class="min-h-11! py-2! px-3! text-xs! bg-white"
                         @click="contactPickerOpen = !contactPickerOpen; if (contactPickerOpen) $nextTick(() => $refs.contactSearchInput?.focus())"
                     >
                         <x-heroicon-o-user-plus class="size-4" />
@@ -135,7 +135,7 @@
                         </div>
                         <button
                             type="button"
-                            class="flex size-9 items-center justify-center rounded-lg text-neutral-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                            class="flex size-11 items-center justify-center rounded-lg text-neutral-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
                             aria-label="Remover minha parte"
                             @click="includeMe = false; myAmount = '0.00'"
                         >
@@ -176,14 +176,14 @@
                             </div>
                             <button
                                 type="button"
-                                class="flex size-9 items-center justify-center rounded-lg text-neutral-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                                class="flex size-11 items-center justify-center rounded-lg text-neutral-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
                                 aria-label="Remover participante"
                                 x-show="contacts.length > 1"
                                 @click="removeContact(contact.id)"
                             >
                                 <x-heroicon-o-x-mark class="size-4" />
                             </button>
-                            <div class="size-9 shrink-0" x-show="contacts.length <= 1 && includeMe" aria-hidden="true"></div>
+                            <div class="size-11 shrink-0" x-show="contacts.length <= 1 && includeMe" aria-hidden="true"></div>
                         </div>
                     </div>
                 </template>
@@ -206,7 +206,7 @@
     </div>
 
     <!-- Right Column: Configurações -->
-    <div class="lg:col-span-4 flex flex-col order-first lg:order-last">
+    <div class="lg:col-span-4 flex flex-col">
         <x-card class="space-y-6">
             <h3 class="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-4">Configurações</h3>
 

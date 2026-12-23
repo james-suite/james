@@ -178,7 +178,30 @@ class SettlementController extends Controller
             $baseMessageText = 'Oi! Estamos quites, sem pendências!';
         }
 
-        return view('settlements.contact', compact('contact', 'settlements', 'toReceive', 'toPay', 'netBalance', 'settleUrl', 'pixKeys', 'baseMessageText'));
+        $isArchived = $contact->settlementArchive()->exists();
+        $accounts = FinancialAccount::active()->orderBy('name')->get(['id', 'name']);
+        $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
+
+        $rawPhone = collect($contact->phones ?? [])->first()['value'] ?? '';
+        $digits = preg_replace('/\D+/', '', (string) $rawPhone) ?: '';
+        $whatsappPhone = $digits !== ''
+            ? ((strlen($digits) === 10 || strlen($digits) === 11) ? '55'.$digits : $digits)
+            : null;
+
+        return view('settlements.contact', compact(
+            'contact',
+            'settlements',
+            'toReceive',
+            'toPay',
+            'netBalance',
+            'settleUrl',
+            'pixKeys',
+            'baseMessageText',
+            'isArchived',
+            'accounts',
+            'defaultAccountId',
+            'whatsappPhone',
+        ));
     }
 
     /**
@@ -188,6 +211,8 @@ class SettlementController extends Controller
     {
         $accounts = FinancialAccount::active()->orderBy('name')->get();
         $cards = FinancialCreditCard::active()->orderBy('name')->get();
+        $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
+        $defaultCardId = FinancialCreditCard::mostUsedRecentId($cards);
         $tags = $this->tagOptions();
 
         $settlement = null;
@@ -205,7 +230,7 @@ class SettlementController extends Controller
             }
         }
 
-        return view('settlements.create', compact('contact', 'accounts', 'cards', 'tags', 'settlement', 'isSettling'));
+        return view('settlements.create', compact('contact', 'accounts', 'cards', 'tags', 'settlement', 'isSettling', 'defaultAccountId', 'defaultCardId'));
     }
 
     /**

@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.settlements>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <x-breadcrumbs>
             <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
@@ -8,21 +8,21 @@
     </div>
 
     <x-page-header :title="$settlementGroup->description">
-            <x-back-button fallback="{{ route('settlements.groups.index') }}" />
+        <x-back-button fallback="{{ route('settlements.groups.index') }}" />
 
-            @if(!$settlementGroup->trashed())
-                <x-modal.delete
-                    action="{{ route('settlements.groups.destroy', $settlementGroup) }}"
-                    item-name="a divisão de conta"
-                    item-desc="{{ $settlementGroup->description }}"
-                    title="Excluir Divisão de Conta"
-                    description="Isso removerá todos os acertos vinculados a ela."
-                />
-                <x-button color="outline" href="{{ route('settlements.groups.edit', $settlementGroup) }}" class="bg-white flex-1 sm:flex-initial">
-                    <x-heroicon-o-pencil class="size-4" />
-                    <span class="whitespace-nowrap">Editar</span>
-                </x-button>
-            @endif
+        @if(!$settlementGroup->trashed())
+            <x-button href="{{ route('settlements.groups.edit', $settlementGroup) }}" class="flex-1 sm:flex-initial justify-center">
+                <x-heroicon-o-pencil class="size-4" />
+                <span class="whitespace-nowrap">Editar</span>
+            </x-button>
+            <x-modal.delete
+                action="{{ route('settlements.groups.destroy', $settlementGroup) }}"
+                item-name="a divisão de conta"
+                item-desc="{{ $settlementGroup->description }}"
+                title="Excluir Divisão de Conta"
+                description="Isso removerá todos os acertos vinculados a ela."
+            />
+        @endif
     </x-page-header>
 
     <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
@@ -38,19 +38,21 @@
                         $myShare = max(0, $settlementGroup->total_amount - $contactsTotal);
                     @endphp
 
-                    <x-card size="sm" class="flex items-center justify-between border-accent/30 bg-accent/5">
-                        <div class="flex items-center gap-4 min-w-0">
-                            <x-avatar :model="auth()->user()" variant="accent" size="lg" />
-                            <div class="min-w-0">
-                                <div class="font-medium text-neutral-900 truncate">Minha Parte</div>
-                                <div class="text-xs text-neutral-500">Sua despesa</div>
+                    @if($myShare > 0)
+                        <x-card size="sm" class="flex items-center justify-between border-accent/30 bg-accent/5">
+                            <div class="flex items-center gap-4 min-w-0">
+                                <x-avatar :model="auth()->user()" variant="accent" size="lg" />
+                                <div class="min-w-0">
+                                    <div class="font-medium text-neutral-900 truncate">Minha Parte</div>
+                                    <div class="text-xs text-neutral-500">Sua despesa</div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="text-right shrink-0 ml-4 flex items-center gap-2">
-                            <span class="font-bold text-red-600 whitespace-nowrap tabular-nums">- {{ formatCurrency($myShare) }}</span>
-                            <div class="size-4"></div> <!-- Placeholder to align with chevron in other rows -->
-                        </div>
-                    </x-card>
+                            <div class="text-right shrink-0 ml-4 flex items-center gap-2">
+                                <span class="font-bold text-red-600 whitespace-nowrap tabular-nums">- {{ formatCurrency($myShare) }}</span>
+                                <div class="size-4"></div> <!-- Placeholder to align with chevron in other rows -->
+                            </div>
+                        </x-card>
+                    @endif
 
                     <!-- Contatos -->
                     @foreach($settlementGroup->settlements as $settlement)
@@ -143,4 +145,4 @@
             <x-metadata-card :model="$settlementGroup" />
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.settlements>

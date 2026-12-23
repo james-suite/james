@@ -1,13 +1,13 @@
-<x-layouts.app>
+<x-layouts.settlements>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <x-breadcrumbs>
             <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
             <x-breadcrumbs.item href="{{ route('settlements.contact.show', $contact) }}">{{ $contact->name }}</x-breadcrumbs.item>
-            <x-breadcrumbs.item>Editar Lançamento</x-breadcrumbs.item>
+            <x-breadcrumbs.item>Editar Acerto</x-breadcrumbs.item>
         </x-breadcrumbs>
     </div>
 
-    <x-page-header title="Editar Lançamento" mobileBottom>
+    <x-page-header title="Editar Acerto" mobileBottom>
         <x-form-actions fallback="{{ route('settlements.contact.show', $contact) }}" form="settlement-form" />
     </x-page-header>
 
@@ -37,4 +37,4 @@
     </div>
 
     <x-form-actions fallback="{{ route('settlements.contact.show', $contact) }}" form="settlement-form" mobile />
-</x-layouts.app>
+</x-layouts.settlements>

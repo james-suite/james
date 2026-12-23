@@ -5,9 +5,9 @@
             Grupos
         </x-button>
         @if ($hasTrashed)
-            <x-button color="outline" href="{{ route('contacts.trashed') }}" class="bg-white">
+            <x-button color="outline" href="{{ route('contacts.trashed') }}" aria-label="Lixeira" title="Lixeira" class="bg-white shrink-0 w-11 px-0 sm:w-auto sm:px-3">
                 <x-heroicon-o-trash class="size-5!" />
-                Lixeira
+                <span class="hidden sm:inline">Lixeira</span>
             </x-button>
         @endif
     </x-page-header>
@@ -17,26 +17,24 @@
         searchPlaceholder="Buscar nome ou anotações..." 
         :filters="['search', 'category', 'group_id']">
         
-        <div class="flex flex-col sm:flex-row w-full sm:w-auto gap-2">
-            <select name="group_id" 
-                    class="w-full sm:w-auto bg-transparent border-0 py-2 sm:py-1.5 pl-3 pr-8 text-sm text-neutral-600 focus:outline-none focus:ring-0 focus:bg-neutral-100 rounded-md cursor-pointer transition-colors">
+        <div class="flex flex-col sm:flex-row w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
+            <x-filter-bar.select name="group_id">
                 <option value="">Todos os grupos</option>
                 @foreach($groups as $grp)
                     <option value="{{ $grp->id }}" @selected((int)request('group_id') === $grp->id)>{{ $grp->name }}</option>
                 @endforeach
-            </select>
+            </x-filter-bar.select>
 
-            <select name="category" 
-                    class="w-full sm:w-auto bg-transparent border-0 py-2 sm:py-1.5 pl-3 pr-8 text-sm text-neutral-600 focus:outline-none focus:ring-0 focus:bg-neutral-100 rounded-md cursor-pointer transition-colors">
+            <x-filter-bar.select name="category">
                 <option value="">Todas categorias</option>
                 @foreach($categories as $cat)
                     <option value="{{ $cat }}" @selected(request('category') === $cat)>{{ $cat }}</option>
                 @endforeach
-            </select>
+            </x-filter-bar.select>
         </div>
     </x-filter-bar>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
         @forelse($contacts as $contact)
             <x-card href="{{ route('contacts.show', $contact) }}" size="sm" class="t-learn flex items-center gap-4 relative group/card">
                 <x-avatar :model="$contact" size="lg" />

@@ -1,27 +1,27 @@
-<x-layouts.app>
+<x-layouts.settlements>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <x-breadcrumbs>
             <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
-            <x-breadcrumbs.item href="{{ route('settlements.history') }}">Histórico Global</x-breadcrumbs.item>
+            <x-breadcrumbs.item href="{{ route('settlements.contact.show', $settlement->contact) }}">{{ $settlement->contact->name }}</x-breadcrumbs.item>
             <x-breadcrumbs.item>Detalhes do Acerto</x-breadcrumbs.item>
         </x-breadcrumbs>
     </div>
 
     <x-page-header :title="$settlement->description ?: 'Acerto'">
-            <x-back-button fallback="{{ route('settlements.history') }}" />
-            @if(!$settlement->trashed())
-                @if(!$settlement->settlement_group_id)
-                    <x-modal.delete
-                        item-name="este acerto"
-                        description="Caso tenha sido gerada uma transação financeira atrelada, ela também será movida para a lixeira."
-                        action="{{ route('settlements.destroy', $settlement) }}"
-                    />
-                    <x-button color="outline" href="{{ route('settlements.edit', $settlement) }}" class="bg-white flex-1 sm:flex-initial">
-                        <x-heroicon-o-pencil class="size-4" />
-                        <span class="whitespace-nowrap">Editar</span>
-                    </x-button>
-                @endif
+        <x-back-button fallback="{{ route('settlements.contact.show', $settlement->contact) }}" />
+        @if(!$settlement->trashed())
+            @if(!$settlement->settlement_group_id)
+                <x-button color="outline" href="{{ route('settlements.edit', $settlement) }}" class="bg-white flex-1 sm:flex-initial">
+                    <x-heroicon-o-pencil class="size-4" />
+                    <span class="whitespace-nowrap">Editar</span>
+                </x-button>
+                <x-modal.delete
+                    item-name="este acerto"
+                    description="Caso tenha sido gerada uma transação financeira atrelada, ela também será movida para a lixeira."
+                    action="{{ route('settlements.destroy', $settlement) }}"
+                />
             @endif
+        @endif
     </x-page-header>
 
     <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
@@ -41,12 +41,13 @@
                     
                     <div class="sm:text-right">
                         @php
-                            $isPositiveForMe = in_array($settlement->type->value, [\App\Enums\SettlementType::TheyOwe->value, \App\Enums\SettlementType::IPaid->value]);
-                            $amountColor = $isPositiveForMe ? 'text-emerald-600' : 'text-red-600';
-                            $amountPrefix = $isPositiveForMe ? '+' : '-';
+                            $isPayment = $settlement->type->isPayment();
+                            $isTheyOwe = $settlement->type === \App\Enums\SettlementType::TheyOwe;
+                            $amountColor = $isPayment ? 'text-accent' : ($isTheyOwe ? 'text-emerald-600' : 'text-red-600');
+                            $amountPrefix = $isPayment ? '' : ($isTheyOwe ? '+' : '-');
                         @endphp
-                        <div class="text-2xl font-bold {{ $amountColor }}">
-                            {{ $amountPrefix }} {{ formatCurrency($settlement->amount) }}
+                        <div class="text-2xl font-bold tabular-nums {{ $amountColor }}">
+                            {{ trim($amountPrefix . ' ' . formatCurrency($settlement->amount)) }}
                         </div>
                         <div class="mt-1">
                             <x-badge :color="$settlement->type->color()" class="inline-flex">
@@ -139,4 +140,4 @@
             <x-metadata-card :model="$settlement" />
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.settlements>

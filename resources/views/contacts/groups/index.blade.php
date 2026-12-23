@@ -7,7 +7,8 @@
     </div>
 
     <x-page-header title="Grupos de Contato" icon="heroicon-o-tag">
-        <x-button href="{{ route('contacts.groups.create') }}">
+        <x-back-button fallback="{{ route('contacts.index') }}" />
+        <x-button href="{{ route('contacts.groups.create') }}" class="flex-1 sm:flex-initial justify-center">
             <x-heroicon-o-plus class="size-4" />
             Novo Grupo
         </x-button>

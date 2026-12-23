@@ -50,17 +50,17 @@ class SettlementGroupController extends Controller
      */
     public function create(Request $request): View
     {
-        $contactIds = array_filter(explode(',', $request->query('contacts', '')));
-
-        abort_if(empty($contactIds), 404);
+        $contactIds = array_filter(explode(',', (string) $request->query('contacts', '')));
 
         $allContacts = Contact::with('media')->orderBy('name')->get();
-        $contacts = $allContacts->whereIn('id', $contactIds)->values();
-
-        abort_if($contacts->isEmpty(), 404);
+        $contacts = empty($contactIds)
+            ? collect()
+            : $allContacts->whereIn('id', $contactIds)->values();
 
         $accounts = FinancialAccount::active()->orderBy('name')->get();
         $cards = FinancialCreditCard::active()->orderBy('name')->get();
+        $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
+        $defaultCardId = FinancialCreditCard::mostUsedRecentId($cards);
         $tags = FinancialTag::orderBy('name')->get()->map(function ($tag) {
             return [
                 'id' => $tag->id,
@@ -70,7 +70,7 @@ class SettlementGroupController extends Controller
             ];
         });
 
-        return view('settlements.groups.create', compact('contacts', 'allContacts', 'accounts', 'cards', 'tags'));
+        return view('settlements.groups.create', compact('contacts', 'allContacts', 'accounts', 'cards', 'tags', 'defaultAccountId', 'defaultCardId'));
     }
 
     /**
@@ -134,7 +134,7 @@ class SettlementGroupController extends Controller
     {
         $this->service->updateGroup($settlementGroup, $request->validated());
 
-        return redirect()->route('settlements.index')
+        return redirect()->route('settlements.groups.show', $settlementGroup)
             ->with('success', 'Divisão de conta atualizada com sucesso.');
     }
 
@@ -145,7 +145,7 @@ class SettlementGroupController extends Controller
     {
         $this->service->destroyGroup($settlementGroup);
 
-        return redirect()->route('settlements.index')
+        return redirect()->route('settlements.groups.index')
             ->with('success', 'Divisão de conta excluída com sucesso.');
     }
 

@@ -1,8 +1,10 @@
-<x-layouts.app>
+<x-layouts.settlements>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <x-breadcrumbs>
             <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
-            <x-breadcrumbs.item>Editar Divisão</x-breadcrumbs.item>
+            <x-breadcrumbs.item href="{{ route('settlements.groups.index') }}">Contas Divididas</x-breadcrumbs.item>
+            <x-breadcrumbs.item href="{{ route('settlements.groups.show', $settlementGroup) }}">{{ $settlementGroup->description }}</x-breadcrumbs.item>
+            <x-breadcrumbs.item>Editar</x-breadcrumbs.item>
         </x-breadcrumbs>
     </div>
 
@@ -188,4 +190,4 @@
     </div>
 
     <x-form-actions fallback="{{ route('settlements.index') }}" form="split-form" mobile />
-</x-layouts.app>
+</x-layouts.settlements>

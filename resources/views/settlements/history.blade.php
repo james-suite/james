@@ -1,25 +1,14 @@
-<x-layouts.app>
-    <div class="flex justify-between items-center mb-6">
-        <x-breadcrumbs>
-            <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
-            <x-breadcrumbs.item>Histórico Global</x-breadcrumbs.item>
-        </x-breadcrumbs>
-    </div>
-
+<x-layouts.settlements>
     <x-page-header title="Histórico Global">
-            @if($hasTrashed)
-                <x-button color="outline" href="{{ route('settlements.trashed') }}" class="bg-white text-neutral-500 hover:text-neutral-700">
-                    <x-heroicon-o-trash class="size-4" />
-                    <span class="hidden sm:inline">Lixeira</span>
-                </x-button>
-            @endif
-            <x-button color="outline" href="{{ route('settlements.index') }}" class="bg-white flex-1 sm:flex-initial">
-                <x-heroicon-o-arrow-left class="size-4" />
-                <span class="whitespace-nowrap">Voltar</span>
+        @if($hasTrashed)
+            <x-button color="outline" href="{{ route('settlements.trashed') }}" class="bg-white text-neutral-500 hover:text-neutral-700" aria-label="Lixeira">
+                <x-heroicon-o-trash class="size-4" />
+                <span class="hidden sm:inline">Lixeira</span>
             </x-button>
+        @endif
     </x-page-header>
 
-    <div class="mt-6">
+    <div>
         <x-table>
             <x-table.header class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <x-table.column>Data</x-table.column>
@@ -32,9 +21,10 @@
             <x-table.body>
                 @forelse($settlements as $settlement)
                     @php
-                        $isPositiveForMe = in_array($settlement->type->value, [\App\Enums\SettlementType::TheyOwe->value, \App\Enums\SettlementType::IPaid->value]);
-                        $amountColor = $isPositiveForMe ? 'text-emerald-600' : 'text-red-600';
-                        $amountPrefix = $isPositiveForMe ? '+' : '-';
+                        $isPayment = $settlement->type->isPayment();
+                        $isTheyOwe = $settlement->type === \App\Enums\SettlementType::TheyOwe;
+                        $amountColor = $isPayment ? 'text-accent' : ($isTheyOwe ? 'text-emerald-600' : 'text-red-600');
+                        $amountPrefix = $isPayment ? '' : ($isTheyOwe ? '+' : '-');
                         $attachmentCount = $settlement->media
                             ->where('collection_name', 'attachments')
                             ->count();
@@ -45,12 +35,13 @@
                                 ->count();
                         }
 
-                        // Temporary placeholder for contact ledger route
-                        $settlementRoute = route('settlements.show_item', $settlement);
+                        $settlementRoute = $settlement->settlement_group_id
+                            ? route('settlements.groups.show', $settlement->settlement_group_id)
+                            : route('settlements.show_item', $settlement);
                     @endphp
 
                     <x-table.row href="{{ $settlementRoute }}" class="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-                        <x-table.cell class="text-neutral-500">
+                        <x-table.cell class="text-neutral-500 whitespace-nowrap">
                             {{ formatShortWithWeekday($settlement->date) }}
                         </x-table.cell>
                         
@@ -75,8 +66,8 @@
                             </x-badge>
                         </x-table.cell>
 
-                        <x-table.cell class="text-right font-semibold {{ $amountColor }}">
-                            {{ $amountPrefix }} {{ formatCurrency($settlement->amount) }}
+                        <x-table.cell class="text-right font-semibold tabular-nums whitespace-nowrap {{ $amountColor }}">
+                            {{ trim($amountPrefix . ' ' . formatCurrency($settlement->amount)) }}
                         </x-table.cell>
 
                         <!-- Mobile View -->
@@ -93,12 +84,12 @@
                                     </div>
                                     <div class="flex items-center gap-2 text-sm text-neutral-500">
                                         <span class="truncate">{{ $settlement->contact->name }}</span>
-                                        <x-heroicon-m-minus class="size-3 text-neutral-300" />
-                                        <span>{{ formatShortWithWeekday($settlement->date) }}</span>
+                                        <x-heroicon-m-minus class="size-3 shrink-0 text-neutral-300" />
+                                        <span class="whitespace-nowrap shrink-0">{{ formatShortWithWeekday($settlement->date) }}</span>
                                     </div>
                                 </div>
                                 <div class="text-right shrink-0">
-                                    <span class="font-semibold {{ $amountColor }}">{{ $amountPrefix }} {{ formatCurrency($settlement->amount) }}</span>
+                                    <span class="font-semibold tabular-nums whitespace-nowrap {{ $amountColor }}">{{ trim($amountPrefix . ' ' . formatCurrency($settlement->amount)) }}</span>
                                     <div class="text-xs text-neutral-500 mt-0.5">{{ $settlement->type->label() }}</div>
                                 </div>
                             </div>
@@ -120,4 +111,4 @@
             {{ $settlements->links() }}
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.settlements>

@@ -261,7 +261,7 @@ it('can add and remove contacts when updating a settlement group', function () {
             ['id' => $contact2->id, 'amount' => 50],
             ['id' => $contact3->id, 'amount' => 50],
         ],
-    ])->assertRedirect(route('settlements.index'));
+    ])->assertRedirect(route('settlements.groups.show', $group));
 
     expect($group->fresh()->settlements()->pluck('contact_id')->all())
         ->toEqualCanonicalizing([$contact2->id, $contact3->id]);
@@ -289,7 +289,7 @@ it('can update a settlement group', function () {
     ];
 
     $this->put(route('settlements.groups.update', $group), $payload)
-        ->assertRedirect(route('settlements.index'));
+        ->assertRedirect(route('settlements.groups.show', $group));
 
     $this->assertDatabaseHas('settlement_groups', [
         'id' => $group->id,

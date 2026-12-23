@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.settlements>
     <div class="flex justify-between items-center mb-6">
         <x-breadcrumbs>
             <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
@@ -140,4 +140,4 @@
             {{ $settlementGroups->links() }}
         </div>
     @endif
-</x-layouts.app>
+</x-layouts.settlements>

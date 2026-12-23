@@ -1,21 +1,14 @@
-<x-layouts.app>
-    <div class="flex justify-between items-center mb-6">
-        <x-breadcrumbs>
-            <x-breadcrumbs.item href="{{ route('settlements.index') }}">Acertos</x-breadcrumbs.item>
-            <x-breadcrumbs.item>Contas Divididas</x-breadcrumbs.item>
-        </x-breadcrumbs>
-    </div>
-
-    <x-page-header title="Contas Divididas">
-            @if($hasTrashed)
-                <x-button color="outline" href="{{ route('settlements.groups.trashed') }}" class="bg-white text-neutral-500 hover:text-neutral-700 w-full sm:w-auto">
-                    <x-heroicon-o-trash class="size-4" />
-                    Lixeira
-                </x-button>
-            @endif
+<x-layouts.settlements>
+    <x-page-header title="Contas Divididas" :action="route('settlements.groups.create')" actionText="Dividir Conta" icon="heroicon-o-plus">
+        @if($hasTrashed)
+            <x-button color="outline" href="{{ route('settlements.groups.trashed') }}" class="bg-white text-neutral-500 hover:text-neutral-700" aria-label="Lixeira">
+                <x-heroicon-o-trash class="size-4" />
+                <span class="hidden sm:inline">Lixeira</span>
+            </x-button>
+        @endif
     </x-page-header>
 
-    <div class="mt-6">
+    <div>
         <x-table>
             <x-table.header class="hidden sm:grid grid-cols-6">
                 <x-table.column>Data</x-table.column>
@@ -28,7 +21,7 @@
             <x-table.body>
                 @forelse($groups as $group)
                     <x-table.row href="{{ route('settlements.groups.show', $group) }}" class="hidden sm:grid grid-cols-6">
-                        <x-table.cell class="text-neutral-500">
+                        <x-table.cell class="text-neutral-500 whitespace-nowrap">
                             {{ formatShortWithWeekday($group->date) }}
                         </x-table.cell>
 
@@ -37,9 +30,10 @@
                                 <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 border border-red-100 flex items-center justify-center shrink-0">
                                     <x-heroicon-o-users class="size-4" />
                                 </div>
-                                <div class="flex flex-col">
+                                <div class="flex flex-col min-w-0">
                                     <span class="font-medium text-neutral-900 truncate">{{ $group->description }}</span>
-                                    <span class="text-xs text-neutral-500">{{ $group->settlements->count() }} participante(s)</span>
+                                    @php $count = $group->settlements->count(); @endphp
+                                    <span class="text-xs text-neutral-500">{{ $count }} {{ $count === 1 ? 'participante' : 'participantes' }}</span>
                                 </div>
                             </div>
                         </x-table.cell>
@@ -85,9 +79,9 @@
                                     <div class="flex flex-col gap-0.5 min-w-0 flex-1">
                                         <span class="font-medium text-neutral-900 truncate">{{ $group->description }}</span>
                                         <div class="flex items-center gap-1.5 text-xs text-neutral-500">
-                                            <span>{{ formatShortWithWeekday($group->date) }}</span>
+                                            <span class="whitespace-nowrap">{{ formatShortWithWeekday($group->date) }}</span>
                                             <span>&bull;</span>
-                                            <span>{{ $group->settlements->count() }} pessoas</span>
+                                            <span class="whitespace-nowrap">{{ $group->settlements->count() }} {{ $group->settlements->count() === 1 ? 'pessoa' : 'pessoas' }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -103,6 +97,8 @@
                             icon="heroicon-o-users"
                             title="Nenhuma conta dividida"
                             description="Você ainda não dividiu nenhuma conta."
+                            action-text="Dividir Conta"
+                            :action-route="route('settlements.groups.create')"
                         />
                     </div>
                 @endforelse
@@ -113,4 +109,4 @@
             {{ $groups->links() }}
         </div>
     </div>
-</x-layouts.app>
+</x-layouts.settlements>

@@ -32,8 +32,17 @@ enum SettlementType: string
     public function color(): string
     {
         return match ($this) {
-            self::TheyOwe, self::IPaid => 'green',
-            self::IOwe, self::TheyPaid => 'red',
+            self::TheyOwe => 'green',
+            self::IOwe => 'red',
+            self::TheyPaid, self::IPaid => 'accent',
+        };
+    }
+
+    public function isPayment(): bool
+    {
+        return match ($this) {
+            self::TheyPaid, self::IPaid => true,
+            default => false,
         };
     }
 }

@@ -9,6 +9,7 @@ use App\Models\FinancialTransaction;
 use App\Models\Settlement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
@@ -176,6 +177,9 @@ it('assigns selected tags to a payment made to a contact', function () {
         'id' => FinancialTag::REEMBOLSO_ID,
         'name' => 'Reembolso',
     ]);
+    if (DB::getDriverName() === 'pgsql') {
+        DB::statement("SELECT setval(pg_get_serial_sequence('financial_tags', 'id'), (SELECT COALESCE(MAX(id), 1) FROM financial_tags))");
+    }
     $primaryTag = FinancialTag::factory()->create();
     $secondaryTag = FinancialTag::factory()->create();
     $contact = Contact::factory()->create();
