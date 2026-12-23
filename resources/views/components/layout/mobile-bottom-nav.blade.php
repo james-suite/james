@@ -16,7 +16,7 @@
 
     <div
         class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
-        style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));"
+        style="bottom: calc(4.5rem + max(0.5rem, env(safe-area-inset-bottom, 0px)));"
         role="dialog"
         aria-label="Criar novo"
         x-show="sheet === 'create'"
@@ -70,7 +70,7 @@
 
     <div
         class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
-        style="bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));"
+        style="bottom: calc(4.5rem + max(0.5rem, env(safe-area-inset-bottom, 0px)));"
         role="dialog"
         aria-label="Mais módulos"
         x-show="sheet === 'more'"
@@ -131,10 +131,10 @@
 
     <nav
         class="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white shadow-sm lg:hidden"
-        style="padding-bottom: env(safe-area-inset-bottom, 0px);"
+        style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); padding-left: max(0.5rem, env(safe-area-inset-left, 0px)); padding-right: max(0.5rem, env(safe-area-inset-right, 0px));"
         aria-label="Navegação inferior mobile"
     >
-        <div class="grid h-16 grid-cols-5 items-stretch px-1">
+        <div class="grid h-16 grid-cols-5 items-stretch">
             @php $isDashboard = request()->routeIs('dashboard'); @endphp
             <a
                 href="{{ route('dashboard') }}"

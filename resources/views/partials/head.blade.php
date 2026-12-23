@@ -26,7 +26,7 @@
     $resolvedTitle = $title ?? $routeTitle;
 @endphp
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>{{ $resolvedTitle ? $resolvedTitle . ' — ' . config('app.name') : config('app.name') }}</title>
 
