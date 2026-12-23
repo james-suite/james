@@ -728,13 +728,6 @@
     }
 }
 
-#nfce-qr-reader,
-#nfce-qr-reader video {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover;
-}
-
 .bg-shell-dots {
     background-image: radial-gradient(rgba(118, 110, 100, 0.22) 1px, transparent 1px);
     background-size: 22px 22px;

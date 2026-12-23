@@ -81,6 +81,15 @@
             @submit="if (loading) { $event.preventDefault(); return; } loading = true">
             @csrf
 
+            <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                class="hidden"
+                x-ref="photoInput"
+                @change="scanPhoto($event)"
+            >
+
             <div class="space-y-4" x-show="!scanMode">
                 <x-form-input
                     label="URL pública da NFC-e"
@@ -91,33 +100,50 @@
                     x-model="url"
                 />
 
-                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <x-button type="button" color="outline" class="w-full" @click="pasteUrl()">
-                        <x-heroicon-o-clipboard-document class="size-4" />
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    <x-button type="button" color="outline" class="w-full whitespace-nowrap" @click="pasteUrl()">
+                        <x-heroicon-o-clipboard-document class="size-4 shrink-0" />
                         Colar URL
                     </x-button>
 
-                    <fieldset :disabled="scanStarting">
-                        <x-button type="button" color="outline" class="w-full" @click="startScanner()">
-                            <x-heroicon-o-camera class="size-4" x-show="!scanStarting" />
-                            <x-heroicon-o-arrow-path class="size-4 animate-spin" style="display: none;" x-show="scanStarting" />
-                            <span x-text="scanStarting ? 'Abrindo câmera...' : 'Ler QR Code'"></span>
+                    <fieldset :disabled="scanStarting || photoScanning">
+                        <x-button type="button" color="outline" class="w-full whitespace-nowrap" @click="startScanner()">
+                            <x-heroicon-o-camera class="size-4 shrink-0" x-show="!scanStarting" />
+                            <x-heroicon-o-arrow-path class="size-4 shrink-0 animate-spin" style="display: none;" x-show="scanStarting" />
+                            <span x-text="scanStarting ? 'Abrindo...' : 'Ler QR Code'"></span>
+                        </x-button>
+                    </fieldset>
+
+                    <fieldset :disabled="photoScanning">
+                        <x-button type="button" color="outline" class="w-full whitespace-nowrap" @click="openPhotoPicker()">
+                            <x-heroicon-o-photo class="size-4 shrink-0" x-show="!photoScanning" />
+                            <x-heroicon-o-arrow-path class="size-4 shrink-0 animate-spin" style="display: none;" x-show="photoScanning" />
+                            <span x-text="photoScanning ? 'Lendo foto...' : 'Tirar foto'"></span>
                         </x-button>
                     </fieldset>
                 </div>
 
                 <p class="text-xs text-red-600" role="alert" x-show="pasteError" x-text="pasteError"></p>
 
-                <p class="text-sm text-neutral-500">Cole a URL exibida no portal da nota fiscal ou leia o QR Code pela câmera.</p>
+                <p class="text-sm text-neutral-500">Cole a URL exibida no portal da nota fiscal, leia o QR Code ao vivo ou tire uma foto da nota.</p>
             </div>
 
             <div class="space-y-4" style="display: none;" x-show="scanMode">
                 <p class="text-sm text-neutral-600">Aponte a câmera para o QR Code impresso na nota fiscal.</p>
 
-                <div class="relative aspect-square max-h-80 sm:max-h-96 w-full overflow-hidden rounded-xl bg-neutral-950">
-                    <div id="nfce-qr-reader" class="h-full w-full"></div>
+                <div class="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-xl bg-neutral-950">
+                    <canvas x-ref="preview" class="absolute inset-0 block h-full w-full"></canvas>
 
-                    <div class="absolute inset-0 flex items-center justify-center gap-2 bg-neutral-950 text-sm text-white"
+                    <div class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center" x-show="!scanStarting" aria-hidden="true">
+                        <div class="relative h-3/4 w-3/4">
+                            <span class="absolute top-0 left-0 size-7 rounded-tl-md border-t-3 border-l-3 border-white/90"></span>
+                            <span class="absolute top-0 right-0 size-7 rounded-tr-md border-t-3 border-r-3 border-white/90"></span>
+                            <span class="absolute bottom-0 left-0 size-7 rounded-bl-md border-b-3 border-l-3 border-white/90"></span>
+                            <span class="absolute right-0 bottom-0 size-7 rounded-br-md border-r-3 border-b-3 border-white/90"></span>
+                        </div>
+                    </div>
+
+                    <div class="absolute inset-0 z-20 flex items-center justify-center gap-2 bg-neutral-950 text-sm text-white"
                         x-show="scanStarting">
                         <x-heroicon-o-arrow-path class="size-5 animate-spin" />
                         Preparando a câmera...
@@ -125,14 +151,19 @@
                 </div>
 
                 <div class="flex gap-2">
-                    <x-button type="button" color="outline" class="flex-1" x-show="torchSupported" style="display: none;" @click="toggleTorch()">
-                        <x-heroicon-o-bolt class="size-4" />
-                        <span x-text="torchOn ? 'Apagar lanterna' : 'Lanterna'"></span>
+                    <x-button type="button" color="outline" class="flex-1 whitespace-nowrap" x-show="torchSupported" style="display: none;" @click="toggleTorch()">
+                        <x-heroicon-o-bolt class="size-4 shrink-0" />
+                        <span x-text="torchOn ? 'Apagar' : 'Lanterna'"></span>
                     </x-button>
 
-                    <x-button type="button" color="outline" class="flex-1" @click="stopScanner()">
-                        <x-heroicon-o-x-mark class="size-4" />
-                        Cancelar leitura
+                    <x-button type="button" color="outline" class="flex-1 whitespace-nowrap" @click="openPhotoPicker()">
+                        <x-heroicon-o-photo class="size-4 shrink-0" />
+                        Foto
+                    </x-button>
+
+                    <x-button type="button" color="outline" class="flex-1 whitespace-nowrap" @click="stopScanner()">
+                        <x-heroicon-o-x-mark class="size-4 shrink-0" />
+                        Cancelar
                     </x-button>
                 </div>
             </div>
@@ -151,7 +182,7 @@
         </form>
     </x-modal>
 
-    @if ($errors->has('url'))
-        <div class="contents" x-data x-init="$dispatch('modal-open', 'nfce-import-modal')"></div>
+    @if ($errors->has('url') || request()->boolean('import_nfce'))
+        <div class="contents" x-data x-init="$nextTick(() => $dispatch('modal-open', 'nfce-import-modal'))"></div>
     @endif
 </x-layouts.financial>

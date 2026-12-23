@@ -1,4 +1,84 @@
 const scanFeedbackDelay = 10000;
+const scanIntervalMs = 120;
+const maxLiveFrameDimension = 1080;
+const maxPhotoDimension = 1600;
+
+const zxingReaderOptions = {
+    formats: ['QRCode'],
+    tryHarder: true,
+    tryRotate: true,
+    tryInvert: true,
+    tryDownscale: true,
+    maxNumberOfSymbols: 1,
+};
+
+let zxingReaderPromise = null;
+
+async function loadZxingReader() {
+    if (!zxingReaderPromise) {
+        zxingReaderPromise = Promise.all([
+            import('zxing-wasm/reader'),
+            import('zxing-wasm/reader/zxing_reader.wasm?url'),
+        ]).then(([reader, wasmModule]) => {
+            const wasmUrl = wasmModule.default;
+
+            reader.prepareZXingModule({
+                overrides: {
+                    locateFile: (path) => (path.endsWith('.wasm') ? wasmUrl : path),
+                },
+            });
+
+            return reader;
+        }).catch((error) => {
+            zxingReaderPromise = null;
+            throw error;
+        });
+    }
+
+    return zxingReaderPromise;
+}
+
+function drawScaledToCanvas(source, sourceWidth, sourceHeight, maxDimension, existingCanvas = null) {
+    const longestSide = Math.max(sourceWidth, sourceHeight);
+    const scale = longestSide > maxDimension ? maxDimension / longestSide : 1;
+    const width = Math.max(1, Math.round(sourceWidth * scale));
+    const height = Math.max(1, Math.round(sourceHeight * scale));
+
+    const canvas = existingCanvas ?? document.createElement('canvas');
+    if (canvas.width !== width) {
+        canvas.width = width;
+    }
+    if (canvas.height !== height) {
+        canvas.height = height;
+    }
+
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.drawImage(source, 0, 0, width, height);
+
+    return {
+        canvas,
+        imageData: context.getImageData(0, 0, width, height),
+    };
+}
+
+function waitForVideoDimensions(video) {
+    if (video.videoWidth > 0 && video.videoHeight > 0) {
+        return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+        const onReady = () => {
+            if (video.videoWidth > 0 && video.videoHeight > 0) {
+                video.removeEventListener('loadedmetadata', onReady);
+                video.removeEventListener('playing', onReady);
+                resolve();
+            }
+        };
+
+        video.addEventListener('loadedmetadata', onReady);
+        video.addEventListener('playing', onReady);
+    });
+}
 
 export default (initialUrl = '') => ({
     loading: false,
@@ -8,9 +88,15 @@ export default (initialUrl = '') => ({
     scanMode: false,
     scanStarting: false,
     scanHandled: false,
+    photoScanning: false,
     scanSession: 0,
+    scanLoopTimer: null,
     scanFeedbackTimer: null,
-    scanner: null,
+    previewRafId: null,
+    mediaStream: null,
+    videoTrack: null,
+    videoEl: null,
+    scanCanvas: null,
     torchSupported: false,
     torchOn: false,
 
@@ -36,12 +122,82 @@ export default (initialUrl = '') => ({
         }
     },
 
+    openPhotoPicker() {
+        this.$refs.photoInput?.click();
+    },
+
+    async scanPhoto(event) {
+        const file = event?.target?.files?.[0];
+        if (event?.target) {
+            event.target.value = '';
+        }
+
+        if (!file) {
+            return;
+        }
+
+        this.photoScanning = true;
+        this.scanError = '';
+        this.pasteError = '';
+
+        if (this.scanMode || this.scanStarting) {
+            await this.stopScanner();
+        }
+
+        try {
+            const { readBarcodes } = await loadZxingReader();
+            let results = await readBarcodes(file, zxingReaderOptions);
+
+            if (!results.length || !results[0]?.text) {
+                if (typeof createImageBitmap === 'function') {
+                    const bitmap = await createImageBitmap(file);
+                    try {
+                        const { imageData } = drawScaledToCanvas(
+                            bitmap,
+                            bitmap.width,
+                            bitmap.height,
+                            maxPhotoDimension,
+                        );
+                        results = await readBarcodes(imageData, zxingReaderOptions);
+                    } finally {
+                        bitmap.close?.();
+                    }
+                }
+            }
+
+            const decodedText = results[0]?.text;
+
+            if (!decodedText) {
+                this.scanError = 'Não foi possível reconhecer um QR Code nesta foto. Tente aproximar mais e evitar reflexos.';
+                return;
+            }
+
+            const scannedUrl = this.validNfceUrl(decodedText);
+
+            if (!scannedUrl) {
+                this.scanError = 'O QR Code foi reconhecido, mas não contém uma URL válida de NFC-e. Tente outro código.';
+                return;
+            }
+
+            this.scanError = '';
+            this.url = scannedUrl;
+
+            await this.$nextTick();
+            document.getElementById('url')?.focus();
+        } catch {
+            this.scanError = 'Não foi possível processar a foto selecionada. Tente novamente ou informe a URL manualmente.';
+        } finally {
+            this.photoScanning = false;
+        }
+    },
+
     async startScanner() {
         if (this.scanStarting || this.scanMode) {
             return;
         }
 
         this.scanError = '';
+        this.pasteError = '';
 
         if (!window.isSecureContext) {
             this.scanError = 'A câmera exige uma conexão HTTPS. Abra a aplicação pelo endereço seguro e tente novamente.';
@@ -61,70 +217,72 @@ export default (initialUrl = '') => ({
 
         await this.$nextTick();
 
+        let stream = null;
+
         try {
-            const { Html5Qrcode, Html5QrcodeSupportedFormats } = await import('html5-qrcode');
-
-            if (!this.isCurrentScan(session)) {
-                return;
-            }
-
-            const scanner = new Html5Qrcode('nfce-qr-reader', {
-                formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-                experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-                verbose: false,
-            });
-
-            this.scanner = scanner;
-
-            const scanConfig = {
-                fps: 15,
-                aspectRatio: 1,
-                qrbox: (width, height) => {
-                    const size = Math.floor(Math.min(width, height) * 0.8);
-
-                    return { width: size, height: size };
-                },
-            };
-
-            const onDecoded = (decodedText) => this.handleScanSuccess(decodedText, session);
+            const readerPromise = loadZxingReader();
 
             try {
-                await scanner.start(
-                    { facingMode: 'environment' },
-                    {
-                        ...scanConfig,
-                        videoConstraints: {
-                            facingMode: 'environment',
-                            width: { ideal: 1920 },
-                            height: { ideal: 1080 },
-                        },
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
                     },
-                    onDecoded,
-                    () => {},
-                );
+                    audio: false,
+                });
             } catch (constraintError) {
                 if (constraintError?.name !== 'OverconstrainedError' && constraintError?.name !== 'ConstraintNotSatisfiedError') {
                     throw constraintError;
                 }
 
-                await scanner.start(
-                    { facingMode: 'environment' },
-                    scanConfig,
-                    onDecoded,
-                    () => {},
-                );
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: false,
+                });
             }
 
             if (!this.isCurrentScan(session)) {
-                await this.releaseScanner(scanner);
+                this.stopMediaStream(stream);
                 return;
             }
 
-            await this.configureCameraFocusAndTorch(scanner);
+            const video = document.createElement('video');
+            video.muted = true;
+            video.defaultMuted = true;
+            video.playsInline = true;
+            video.autoplay = true;
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            video.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0.001;pointer-events:none;z-index:-1;';
+            document.body.appendChild(video);
+
+            this.videoEl = video;
+            this.mediaStream = stream;
+            this.videoTrack = stream.getVideoTracks?.()[0] ?? null;
+
+            video.srcObject = stream;
+            await video.play();
+            await waitForVideoDimensions(video);
+            video.play().catch(() => {});
+
+            const { readBarcodes } = await readerPromise;
+
+            if (!this.isCurrentScan(session)) {
+                return;
+            }
+
+            await this.configureCameraFocusAndTorch(this.videoTrack);
 
             this.scanStarting = false;
+            this.startPreviewLoop(session);
             this.scheduleScanFeedback(session);
+            this.scheduleNextScanFrame(session, readBarcodes);
         } catch (error) {
+            if (stream && stream !== this.mediaStream) {
+                this.stopMediaStream(stream);
+            }
+
             if (this.isCurrentScan(session)) {
                 this.scanError = this.cameraErrorMessage(error);
                 await this.stopScanner();
@@ -134,6 +292,95 @@ export default (initialUrl = '') => ({
                 this.scanStarting = false;
             }
         }
+    },
+
+    startPreviewLoop(session) {
+        this.stopPreviewLoop();
+
+        const draw = () => {
+            if (!this.isCurrentScan(session)) {
+                return;
+            }
+
+            const video = this.videoEl;
+            const canvas = this.$refs.preview;
+
+            if (
+                video
+                && canvas
+                && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+                && video.videoWidth > 0
+                && video.videoHeight > 0
+            ) {
+                const size = Math.min(720, Math.max(320, Math.round((canvas.clientWidth || 360) * Math.min(window.devicePixelRatio || 1, 2))));
+
+                if (canvas.width !== size || canvas.height !== size) {
+                    canvas.width = size;
+                    canvas.height = size;
+                }
+
+                const side = Math.min(video.videoWidth, video.videoHeight);
+                const sx = (video.videoWidth - side) / 2;
+                const sy = (video.videoHeight - side) / 2;
+                const context = canvas.getContext('2d');
+                context?.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+            }
+
+            this.previewRafId = window.requestAnimationFrame(draw);
+        };
+
+        this.previewRafId = window.requestAnimationFrame(draw);
+    },
+
+    stopPreviewLoop() {
+        if (this.previewRafId !== null) {
+            window.cancelAnimationFrame(this.previewRafId);
+            this.previewRafId = null;
+        }
+    },
+
+    scheduleNextScanFrame(session, readBarcodes) {
+        this.clearScanLoop();
+
+        if (!this.isCurrentScan(session) || this.scanHandled) {
+            return;
+        }
+
+        this.scanLoopTimer = window.setTimeout(async () => {
+            if (!this.isCurrentScan(session) || this.scanHandled) {
+                return;
+            }
+
+            const video = this.videoEl;
+
+            if (video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
+                try {
+                    const { canvas, imageData } = drawScaledToCanvas(
+                        video,
+                        video.videoWidth,
+                        video.videoHeight,
+                        maxLiveFrameDimension,
+                        this.scanCanvas,
+                    );
+                    this.scanCanvas = canvas;
+
+                    const results = await readBarcodes(imageData, zxingReaderOptions);
+
+                    if (!this.isCurrentScan(session) || this.scanHandled) {
+                        return;
+                    }
+
+                    const decodedText = results[0]?.text;
+                    if (decodedText) {
+                        await this.handleScanSuccess(decodedText, session);
+                    }
+                } catch {
+                    // Ignore transient frame decode errors and keep scanning.
+                }
+            }
+
+            this.scheduleNextScanFrame(session, readBarcodes);
+        }, scanIntervalMs);
     },
 
     async handleScanSuccess(decodedText, session) {
@@ -188,7 +435,7 @@ export default (initialUrl = '') => ({
         this.clearScanFeedback();
         this.scanFeedbackTimer = window.setTimeout(() => {
             if (this.isCurrentScan(session) && !this.scanHandled) {
-                this.scanError = 'Nenhum QR Code foi reconhecido. Centralize o código, evite reflexos e tente novamente.';
+                this.scanError = 'Nenhum QR Code foi reconhecido. Centralize o código, evite reflexos ou use a opção de foto.';
             }
         }, scanFeedbackDelay);
     },
@@ -200,47 +447,65 @@ export default (initialUrl = '') => ({
         }
     },
 
+    clearScanLoop() {
+        if (this.scanLoopTimer !== null) {
+            window.clearTimeout(this.scanLoopTimer);
+            this.scanLoopTimer = null;
+        }
+    },
+
     isCurrentScan(session) {
         return this.scanMode && this.scanSession === session;
     },
 
-    async configureCameraFocusAndTorch(scanner) {
+    async configureCameraFocusAndTorch(track) {
         this.torchSupported = false;
         this.torchOn = false;
 
-        try {
-            const cameraCapabilities = scanner.getRunningTrackCameraCapabilities?.();
-            const trackCapabilities = scanner.getRunningTrackCapabilities?.() ?? null;
+        if (!track) {
+            return;
+        }
 
-            if (scanner.applyVideoConstraints) {
-                const focusModes = trackCapabilities?.focusMode;
+        try {
+            const capabilities = track.getCapabilities?.() ?? null;
+
+            if (track.applyConstraints) {
+                const focusModes = capabilities?.focusMode;
                 if (Array.isArray(focusModes) && focusModes.includes('continuous')) {
-                    await scanner.applyVideoConstraints({
+                    await track.applyConstraints({
                         advanced: [{ focusMode: 'continuous' }],
                     });
                 }
             }
 
-            if (cameraCapabilities?.torchFeature?.().isSupported?.()) {
-                this.torchSupported = true;
-            } else if (trackCapabilities?.torch) {
+            if (capabilities?.torch) {
                 this.torchSupported = true;
             }
         } catch {}
     },
 
     async toggleTorch() {
-        if (!this.scanner || !this.torchSupported) {
+        if (!this.videoTrack || !this.torchSupported) {
             return;
         }
 
         const nextState = !this.torchOn;
 
         try {
-            await this.scanner.applyVideoConstraints({
+            await this.videoTrack.applyConstraints({
                 advanced: [{ torch: nextState }],
             });
             this.torchOn = nextState;
+        } catch {}
+    },
+
+    stopMediaStream(stream) {
+        if (!stream) {
+            return;
+        }
+
+        try {
+            stream.getTracks().forEach((track) => track.stop());
         } catch {}
     },
 
@@ -250,26 +515,26 @@ export default (initialUrl = '') => ({
         this.torchSupported = false;
         this.torchOn = false;
         this.scanSession++;
+        this.stopPreviewLoop();
+        this.clearScanLoop();
         this.clearScanFeedback();
 
-        const scanner = this.scanner;
-        this.scanner = null;
+        const stream = this.mediaStream;
+        this.mediaStream = null;
+        this.videoTrack = null;
 
-        await this.releaseScanner(scanner);
-    },
+        this.stopMediaStream(stream);
 
-    async releaseScanner(scanner) {
-        if (!scanner) {
-            return;
+        if (this.videoEl) {
+            this.videoEl.srcObject = null;
+            this.videoEl.remove();
+            this.videoEl = null;
         }
 
-        try {
-            await scanner.stop();
-        } catch {}
-
-        try {
-            scanner.clear();
-        } catch {}
+        const canvas = this.$refs.preview;
+        if (canvas) {
+            canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+        }
     },
 
     cameraErrorMessage(error) {

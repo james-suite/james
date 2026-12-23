@@ -41,6 +41,10 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2">
+            <a href="{{ route('financial.transactions.create', ['import_nfce' => 1]) }}" class="col-span-2 flex min-h-11 items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 text-sm font-semibold text-neutral-900 hover:border-accent hover:bg-brand-50">
+                <x-heroicon-o-qr-code class="size-4 shrink-0 text-neutral-500" />
+                <span class="truncate">Importar NFC-e</span>
+            </a>
             <a href="{{ route('financial.transactions.create') }}" class="flex min-h-11 items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 text-sm font-semibold text-neutral-900 hover:border-accent hover:bg-brand-50">
                 <x-heroicon-o-banknotes class="size-4 shrink-0 text-neutral-500" />
                 <span class="truncate">Transação</span>
