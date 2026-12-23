@@ -1,7 +1,7 @@
 <x-layouts.financial>
     <x-page-header title="Transações" :action="route('financial.transactions.create')" actionText="Nova Transação" icon="heroicon-o-plus">
         <x-modal.trigger name="transfer-modal">
-            <x-button type="button" color="outline" class="bg-white">
+            <x-button type="button" color="outline" aria-label="Transferência" title="Transferência" class="bg-white shrink-0 w-11 px-0 sm:w-auto sm:px-3">
                 <x-heroicon-o-arrows-right-left class="size-4!" />
                 <span class="hidden sm:inline">Transferência</span>
             </x-button>
@@ -85,7 +85,7 @@
         </x-modal>
 
         @if($hasTrashed)
-            <x-button color="outline" href="{{ route('financial.transactions.trashed') }}" class="bg-white">
+            <x-button color="outline" href="{{ route('financial.transactions.trashed') }}" aria-label="Lixeira" title="Lixeira" class="bg-white shrink-0 w-11 px-0 sm:w-auto sm:px-3">
                 <x-heroicon-o-trash class="size-4" />
                 <span class="hidden sm:inline">Lixeira</span>
             </x-button>
@@ -97,7 +97,7 @@
         searchPlaceholder="Buscar por descrição..." 
         :filters="['search', 'account_id', 'tag_id', 'type', 'status', 'date_start', 'date_end']">
         
-        <div class="flex flex-col sm:flex-row w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:gap-y-1 w-full sm:w-auto divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
             <x-filter-bar.select name="account_id">
                 <option value="">Todas as Contas</option>
                 @foreach($accounts as $account)

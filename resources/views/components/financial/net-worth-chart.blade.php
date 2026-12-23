@@ -2,32 +2,20 @@
     <!-- Header: Title and value + Periods -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
         <div>
-            <h3 class="text-sm font-medium text-gray-500 mb-1">Evolução do Saldo</h3>
-            <div class="text-3xl font-bold text-gray-900" x-text="currentFormattedValue">
+            <h3 class="text-sm font-medium text-neutral-500 mb-1">Evolução do Saldo</h3>
+            <div class="text-3xl font-bold text-neutral-900 tabular-nums" x-text="currentFormattedValue">
                 R$ 0,00
             </div>
             <!-- Diff subtitle -->
-            <div class="text-sm mt-1 flex items-center gap-1 min-h-[20px]" :class="diff >= 0 ? 'text-emerald-500' : 'text-red-500'">
+            <div class="text-sm mt-1 flex items-center gap-1 min-h-5" :class="diff >= 0 ? 'text-emerald-600' : 'text-red-600'">
                 <template x-if="!loading">
                     <div class="flex items-center gap-1">
                         <span x-text="diff >= 0 ? '↑' : '↓'"></span>
-                        <span x-text="diffFormatted"></span>
-                        <span class="text-gray-400 font-normal">no período</span>
+                        <span class="tabular-nums" x-text="diffFormatted"></span>
+                        <span class="text-neutral-400 font-normal">no período</span>
                     </div>
                 </template>
             </div>
-        </div>
-        
-        <!-- Period Selector -->
-        <div class="mt-4 sm:mt-0 flex bg-gray-50 rounded-lg p-1 border border-gray-200">
-            <template x-for="p in periods" :key="p">
-                <button 
-                    @click="setPeriod(p)"
-                    class="px-3 py-1 text-sm font-medium rounded-md transition-colors duration-200 uppercase cursor-pointer"
-                    :class="period === p ? 'bg-white text-gray-900 shadow-sm border border-gray-200' : 'text-gray-500 hover:text-gray-700'"
-                    x-text="p">
-                </button>
-            </template>
         </div>
     </div>
 
@@ -41,7 +29,6 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('netWorthChart', () => ({
         period: '1m',
-        periods: ['1m', '3m', '6m', '1y', 'all'],
         loading: true,
         chartData: null,
         currentValue: 0,
@@ -56,12 +43,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         initChart() {
-            this.fetchData();
-        },
-
-        setPeriod(p) {
-            if (this.period === p) return;
-            this.period = p;
+            if (!window.matchMedia('(min-width: 1024px)').matches) {
+                return;
+            }
             this.fetchData();
         },
 

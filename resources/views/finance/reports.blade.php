@@ -114,7 +114,7 @@
 
         <!-- Filters Bar -->
         <div class="w-full mb-6">
-            <x-filter-bar :show-search="false" :show-mobile-toggle="false" action="{{ route('financial.reports') }}" class="pe-2 py-3" button-class="sm:w-11 h-11" align="end">
+            <x-filter-bar id="reports-filter-form" :show-search="false" :show-mobile-toggle="false" action="{{ route('financial.reports') }}" class="pe-2 py-3" button-class="sm:w-11 h-11" align="end">
                 <div class="flex flex-col sm:flex-row items-stretch divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
 
                     {{-- Period --}}
@@ -276,6 +276,7 @@
             echarts: null,
             sankeyChart: null,
             resizeHandler: null,
+            themeHandler: null,
 
             filterByTag(tagId) {
                 const url = new URL(window.location.href);
@@ -302,7 +303,7 @@
             },
 
             submit() {
-                this.$root.querySelector('form').submit();
+                document.getElementById('reports-filter-form')?.submit();
             },
 
             async initCharts() {
@@ -312,31 +313,48 @@
 
                 this.echarts = await window.loadEcharts();
                 this.renderSankey();
+
+                this.themeHandler = () => this.renderSankey();
+                window.addEventListener('james-theme-changed', this.themeHandler);
             },
 
             destroy() {
                 window.removeEventListener('resize', this.resizeHandler);
+                window.removeEventListener('james-theme-changed', this.themeHandler);
                 this.sankeyChart?.dispose();
             },
 
             renderSankey() {
-                this.sankeyChart = this.echarts.init(this.$refs.chartSankey);
+                if (!this.sankeyChart) {
+                    this.sankeyChart = this.echarts.init(this.$refs.chartSankey);
+                    this.resizeHandler = () => this.sankeyChart?.resize();
+                    window.addEventListener('resize', this.resizeHandler);
+                }
+
+                const isDark = window.jamesTheme?.isDark() ?? false;
                 const data = @json($sankey);
 
                 this.sankeyChart.setOption({
-                    tooltip: { trigger: 'item', triggerOn: 'mousemove' },
+                    tooltip: {
+                        trigger: 'item',
+                        triggerOn: 'mousemove',
+                        backgroundColor: isDark ? '#262624' : '#ffffff',
+                        borderColor: isDark ? '#31312f' : '#e5e5e2',
+                        textStyle: { color: isDark ? '#ecece8' : '#1f1d1a' },
+                    },
                     series: [{
                         type: 'sankey',
                         data: data.nodes,
                         links: data.links,
                         emphasis: { focus: 'adjacency' },
                         lineStyle: { color: 'gradient', curveness: 0.5 },
-                        label: { color: 'rgba(0,0,0,0.7)', fontFamily: 'sans-serif' }
+                        label: {
+                            color: isDark ? '#ecece8' : 'rgba(31, 29, 26, 0.8)',
+                            textBorderWidth: 0,
+                            fontFamily: 'sans-serif',
+                        }
                     }]
                 });
-
-                this.resizeHandler = () => this.sankeyChart?.resize();
-                window.addEventListener('resize', this.resizeHandler);
             }
         }));
     });

@@ -17,10 +17,10 @@
 
 @props(['scrollable' => false])
 
-<div {{ $attributes->class('-mx-3 sm:-mx-6 lg:-mx-8 px-3 sm:px-6 lg:px-8 mb-6 border-b border-neutral-200 bg-neutral-100 -mt-3 sm:-mt-6 lg:-mt-8') }}>
+<div {{ $attributes->class('mb-4 sm:mb-6 -mx-2.5 -mt-2.5 px-2.5 sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:rounded-t-xl border-b border-neutral-200 bg-neutral-50') }}>
     <nav
         @class([
-            'flex min-w-0 items-center gap-0.5 py-3',
+            'flex min-w-0 items-center gap-0.5 py-2',
             'scroll-fade-x touch-pan-x overscroll-x-contain overflow-x-auto overflow-y-hidden' => $scrollable,
         ])
         x-data="{

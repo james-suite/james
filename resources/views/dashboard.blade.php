@@ -1,5 +1,10 @@
 <x-layouts.app>
-    <x-page-header title="Dashboard" :description="formatDate($today)" />
+    <x-page-header title="Dashboard" :description="formatDate($today)" :action="route('financial.transactions.create')" actionText="Nova Transação" icon="heroicon-o-plus">
+        <x-button color="outline" :href="route('settlements.groups.create')" class="bg-white flex-1 sm:flex-initial justify-center">
+            <x-heroicon-o-chart-pie class="size-4" />
+            <span class="whitespace-nowrap">Dividir Conta</span>
+        </x-button>
+    </x-page-header>
 
     <section class="mb-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <x-finance.kpi-card

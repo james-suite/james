@@ -114,8 +114,8 @@
             <div class="space-y-4" style="display: none;" x-show="scanMode">
                 <p class="text-sm text-neutral-600">Aponte a câmera para o QR Code impresso na nota fiscal.</p>
 
-                <div class="relative min-h-64 overflow-hidden rounded-xl bg-neutral-950">
-                    <div id="nfce-qr-reader" class="min-h-64"></div>
+                <div class="relative aspect-square max-h-80 sm:max-h-96 w-full overflow-hidden rounded-xl bg-neutral-950">
+                    <div id="nfce-qr-reader" class="h-full w-full"></div>
 
                     <div class="absolute inset-0 flex items-center justify-center gap-2 bg-neutral-950 text-sm text-white"
                         x-show="scanStarting">
@@ -124,10 +124,17 @@
                     </div>
                 </div>
 
-                <x-button type="button" color="outline" class="w-full" @click="stopScanner()">
-                    <x-heroicon-o-x-mark class="size-4" />
-                    Cancelar leitura
-                </x-button>
+                <div class="flex gap-2">
+                    <x-button type="button" color="outline" class="flex-1" x-show="torchSupported" style="display: none;" @click="toggleTorch()">
+                        <x-heroicon-o-bolt class="size-4" />
+                        <span x-text="torchOn ? 'Apagar lanterna' : 'Lanterna'"></span>
+                    </x-button>
+
+                    <x-button type="button" color="outline" class="flex-1" @click="stopScanner()">
+                        <x-heroicon-o-x-mark class="size-4" />
+                        Cancelar leitura
+                    </x-button>
+                </div>
             </div>
 
             <p class="text-sm text-red-600" role="alert" aria-live="assertive" x-show="scanError" x-text="scanError"></p>

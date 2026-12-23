@@ -12,9 +12,9 @@
             </x-button>
         @endif
         @if ($hasTrashed)
-            <x-button color="outline" href="{{ route('financial.cards.trashed') }}" class="bg-white">
+            <x-button color="outline" href="{{ route('financial.cards.trashed') }}" aria-label="Lixeira" title="Lixeira" class="bg-white shrink-0 w-11 px-0 sm:w-auto sm:px-3">
                 <x-heroicon-o-trash class="size-5!" />
-                Lixeira
+                <span class="hidden sm:inline">Lixeira</span>
             </x-button>
         @endif
     </x-page-header>

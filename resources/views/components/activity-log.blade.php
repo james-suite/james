@@ -2,7 +2,7 @@
     <div {{ $attributes->merge(['class' => 'block']) }}>
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-lg font-bold text-neutral-900">Histórico de Atividades</h2>
-            <a href="{{ route('audit.index', ['module' => get_class($model), 'subject_id' => $model->id]) }}" class="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors">
+            <a href="{{ route('audit.index', ['module' => get_class($model), 'subject_id' => $model->id]) }}" class="shrink-0 whitespace-nowrap text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors">
                 Ver histórico completo &rarr;
             </a>
         </div>

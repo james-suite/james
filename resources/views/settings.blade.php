@@ -70,5 +70,74 @@
                 </div>
             </form>
         </section>
+
+        <hr class="border-neutral-200" />
+
+        {{-- Aparência --}}
+        <section>
+            <x-section-header title="Aparência" icon="heroicon-o-sun" />
+            <p class="mt-1 text-sm text-neutral-600">
+                Escolha o tema visual exibido neste dispositivo.
+            </p>
+
+            <div
+                class="mt-6 grid grid-cols-3 gap-2.5"
+                role="radiogroup"
+                aria-label="Tema visual"
+                x-data="{
+                    mode: window.jamesTheme ? window.jamesTheme.get() : 'light',
+                    setMode(next) {
+                        this.mode = next;
+                        window.jamesTheme?.set(next);
+                    },
+                }"
+                @james-theme-changed.window="mode = $event.detail.mode"
+            >
+                <button
+                    type="button"
+                    role="radio"
+                    class="flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-left transition-colors motion-duration-quick"
+                    :aria-checked="(mode === 'light').toString()"
+                    :class="mode === 'light' ? 'border-accent bg-brand-50' : 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50'"
+                    @click="setMode('light')"
+                >
+                    <span class="flex items-center gap-1.5 text-sm font-semibold" :class="mode === 'light' ? 'text-accent-ink' : 'text-neutral-900'">
+                        <x-heroicon-o-sun class="size-4 shrink-0" />
+                        Claro
+                    </span>
+                    <span class="text-xs text-neutral-600">Papel quente</span>
+                </button>
+
+                <button
+                    type="button"
+                    role="radio"
+                    class="flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-left transition-colors motion-duration-quick"
+                    :aria-checked="(mode === 'dark').toString()"
+                    :class="mode === 'dark' ? 'border-accent bg-brand-50' : 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50'"
+                    @click="setMode('dark')"
+                >
+                    <span class="flex items-center gap-1.5 text-sm font-semibold" :class="mode === 'dark' ? 'text-accent-ink' : 'text-neutral-900'">
+                        <x-heroicon-o-moon class="size-4 shrink-0" />
+                        Escuro
+                    </span>
+                    <span class="text-xs text-neutral-600">Carvão suave</span>
+                </button>
+
+                <button
+                    type="button"
+                    role="radio"
+                    class="flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-left transition-colors motion-duration-quick"
+                    :aria-checked="(mode === 'system').toString()"
+                    :class="mode === 'system' ? 'border-accent bg-brand-50' : 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50'"
+                    @click="setMode('system')"
+                >
+                    <span class="flex items-center gap-1.5 text-sm font-semibold" :class="mode === 'system' ? 'text-accent-ink' : 'text-neutral-900'">
+                        <x-heroicon-o-computer-desktop class="size-4 shrink-0" />
+                        Sistema
+                    </span>
+                    <span class="text-xs text-neutral-600">Automático</span>
+                </button>
+            </div>
+        </section>
     </div>
 </x-layouts.app>

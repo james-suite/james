@@ -1,7 +1,7 @@
 <x-layouts.financial>
     <x-page-header title="Recorrências" :action="route('financial.recurrences.create')" actionText="Nova Recorrência" icon="heroicon-o-plus">
         @if($hasTrashed)
-            <x-button color="outline" href="{{ route('financial.recurrences.trashed') }}" class="bg-white">
+            <x-button color="outline" href="{{ route('financial.recurrences.trashed') }}" aria-label="Lixeira" title="Lixeira" class="bg-white shrink-0 w-11 px-0 sm:w-auto sm:px-3">
                 <x-heroicon-o-trash class="size-4" />
                 <span class="hidden sm:inline">Lixeira</span>
             </x-button>

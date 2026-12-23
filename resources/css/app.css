@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
 @import './toggle.css';
 @import './checkbox.css';
 @import './tooltip.css';
@@ -47,27 +48,28 @@
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Paleta Claro — Papel Mineral Morno (DESIGN.md) */
+    /* Paleta Claro — Papel Mineral Morno (James 2) */
+    --color-surface: #ffffff;
     --color-accent: #f58216;
     --color-accent-hover: #d06f13;
-    --color-accent-ink: #c76a00;
-    --color-brand-50: #fdf3e7;
+    --color-accent-ink: #9d5300;
+    --color-brand-50: #f7efe7;
     --color-brand-100: #fbe4c9;
     --color-brand-200: #f6c993;
     --color-brand-500: #f58216;
     --color-brand-600: #d06f13;
-    --color-brand-700: #c76a00;
+    --color-brand-700: #9d5300;
     --color-brand-800: #a15200;
     --color-primary-500: #f58216;
     --color-primary-600: #d06f13;
-    --color-primary-700: #c76a00;
+    --color-primary-700: #9d5300;
 
-    --color-neutral-50: #f7f6f3;
-    --color-neutral-100: #f0efeb;
-    --color-neutral-200: #e6e4df;
-    --color-neutral-300: #d6d3cd;
+    --color-neutral-50: #f8f8f6;
+    --color-neutral-100: #f2f2ef;
+    --color-neutral-200: #e5e5e2;
+    --color-neutral-300: #d2d2cd;
     --color-neutral-400: #9a9286;
-    --color-neutral-500: #7a7267;
+    --color-neutral-500: #766e64;
     --color-neutral-600: #524c44;
     --color-neutral-700: #3d3832;
     --color-neutral-800: #2b2824;
@@ -562,6 +564,11 @@
         color-scheme: light;
     }
 
+    html,
+    body {
+        overflow-x: clip;
+    }
+
     * {
         scrollbar-width: thin;
         scrollbar-color: rgba(31, 29, 26, 0.22) transparent;
@@ -590,4 +597,149 @@
     *::-webkit-scrollbar-corner {
         background: transparent;
     }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
+    .dark {
+        --color-surface: #262624;
+        --color-accent-ink: #f58216;
+        --color-brand-50: #412e1d;
+        --color-brand-100: #523923;
+        --color-brand-700: #f58216;
+        --color-brand-800: #f58216;
+
+        --color-neutral-50: #1f1f1e;
+        --color-neutral-100: #2e2e2c;
+        --color-neutral-200: #31312f;
+        --color-neutral-300: #434340;
+        --color-neutral-400: #8e8e88;
+        --color-neutral-500: #8e8e88;
+        --color-neutral-600: #b4b4ae;
+        --color-neutral-700: #d4d4cf;
+        --color-neutral-800: #e2e2dd;
+        --color-neutral-900: #ecece8;
+        --color-neutral-950: #171716;
+
+        --color-green-50: #26392c;
+        --color-green-100: #26392c;
+        --color-green-600: #4ade80;
+        --color-green-700: #4ade80;
+
+        --color-red-50: #3c2d2d;
+        --color-red-100: #3c2d2d;
+        --color-red-600: #f38b8b;
+        --color-red-700: #f38b8b;
+
+        --color-amber-50: #3c3326;
+        --color-amber-100: #3c3326;
+        --color-amber-600: #f0b45a;
+        --color-amber-700: #f0b45a;
+
+        --color-yellow-50: #3c3326;
+        --color-yellow-100: #3c3326;
+        --color-yellow-600: #f0b45a;
+        --color-yellow-700: #f0b45a;
+        --color-yellow-800: #f0b45a;
+
+        --color-blue-50: #2c3439;
+        --color-blue-100: #2c3439;
+        --color-blue-600: #7eb6d9;
+        --color-blue-700: #7eb6d9;
+    }
+
+    .dark * {
+        scrollbar-color: rgba(236, 236, 232, 0.22) transparent;
+    }
+
+    .dark *::-webkit-scrollbar-thumb {
+        background-color: rgba(236, 236, 232, 0.22);
+    }
+
+    .dark *::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(236, 236, 232, 0.38);
+    }
+
+    .dark :where(*:focus-visible):not(input, select, textarea) {
+        --tw-ring-offset-color: var(--color-neutral-50);
+    }
+
+    .dark select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='%238e8e88'%3e%3cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15 12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9' /%3e%3c/svg%3e");
+    }
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+    transition: none !important;
+}
+
+.dark .bg-white {
+    background-color: var(--color-surface);
+}
+
+.dark .focus\:bg-white:focus {
+    background-color: var(--color-surface);
+}
+
+@media (width >= 40rem) {
+    .dark .sm\:bg-white {
+        background-color: var(--color-surface);
+    }
+}
+
+.dark .peer:checked ~ .peer-checked\:bg-white {
+    background-color: var(--color-surface);
+}
+
+.dark .bg-neutral-900\/50 {
+    background-color: rgb(23 23 22 / 72%);
+}
+
+.dark .t-toast::after {
+    background: linear-gradient(90deg, transparent, rgb(38 38 36 / 88%));
+}
+
+.dark .markdown-content {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    strong,
+    b {
+        color: var(--color-neutral-900);
+    }
+
+    a {
+        color: var(--color-blue-600);
+    }
+
+    blockquote {
+        border-left-color: var(--color-neutral-300);
+        color: var(--color-neutral-600);
+    }
+
+    hr {
+        border-top-color: var(--color-neutral-200);
+    }
+}
+
+#nfce-qr-reader,
+#nfce-qr-reader video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+}
+
+.bg-shell-dots {
+    background-image: radial-gradient(rgba(118, 110, 100, 0.22) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+.dark .bg-shell-dots {
+    background-image: radial-gradient(rgba(142, 142, 136, 0.22) 1px, transparent 1px);
 }

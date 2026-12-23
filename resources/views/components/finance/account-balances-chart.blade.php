@@ -12,12 +12,14 @@
 @endphp
 
 @if($accountsCount > 0)
-    <div class="w-full flex-1 flex flex-col sm:flex-row items-center gap-4">
+    <div class="w-full flex-1 flex flex-col items-center gap-4">
         <div
-            class="w-44 h-44 shrink-0 relative"
+            class="w-36 h-36 shrink-0 relative"
             x-data="{
                 chart: null,
                 resizeHandler: null,
+                themeHandler: null,
+                data: {{ json_encode($nonZeroAccounts->all()) }},
                 async initChart() {
                     if (!this.$refs.chartContainer.offsetParent) {
                         return;
@@ -25,7 +27,26 @@
 
                     const echarts = await window.loadEcharts();
                     this.chart = echarts.init(this.$refs.chartContainer);
-                    const data = {{ json_encode($nonZeroAccounts->all()) }};
+                    this.renderChart();
+
+                    this.resizeHandler = () => this.chart?.resize();
+                    window.addEventListener('resize', this.resizeHandler);
+
+                    this.themeHandler = () => this.renderChart();
+                    window.addEventListener('james-theme-changed', this.themeHandler);
+                },
+                renderChart() {
+                    if (!this.chart) {
+                        return;
+                    }
+
+                    const css = getComputedStyle(document.documentElement);
+                    const token = (name) => css.getPropertyValue(name).trim();
+                    const surfaceColor = token('--color-surface');
+                    const borderColor = token('--color-neutral-200');
+                    const textColor = token('--color-neutral-900');
+                    const isDark = window.jamesTheme?.isDark() ?? false;
+                    const labelColor = isDark ? textColor : token('--color-neutral-600');
 
                     const option = {
                         color: {{ json_encode($palette) }},
@@ -35,9 +56,9 @@
                                 const val = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(params.value);
                                 return `${params.name}<br/><strong>${val}</strong> (${params.percent}%)`;
                             },
-                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                            borderColor: '#e5e7eb',
-                            textStyle: { color: '#374151' },
+                            backgroundColor: surfaceColor,
+                            borderColor: borderColor,
+                            textStyle: { color: textColor },
                             extraCssText: 'box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 8px;'
                         },
                         graphic: {
@@ -47,7 +68,7 @@
                             style: {
                                 text: '{{ $accountsCount }}\n{{ $accountsCount === 1 ? 'conta' : 'contas' }}',
                                 textAlign: 'center',
-                                fill: '#4b5563',
+                                fill: labelColor,
                                 fontSize: 13,
                                 fontWeight: 'bold',
                                 lineHeight: 17
@@ -61,21 +82,20 @@
                                 minAngle: 15,
                                 itemStyle: {
                                     borderRadius: 6,
-                                    borderColor: '#ffffff',
+                                    borderColor: surfaceColor,
                                     borderWidth: 2
                                 },
                                 label: { show: false },
-                                data: data
+                                data: this.data
                             }
                         ]
                     };
 
                     this.chart.setOption(option);
-                    this.resizeHandler = () => this.chart?.resize();
-                    window.addEventListener('resize', this.resizeHandler);
                 },
                 destroy() {
                     window.removeEventListener('resize', this.resizeHandler);
+                    window.removeEventListener('james-theme-changed', this.themeHandler);
                     this.chart?.dispose();
                 }
             }"

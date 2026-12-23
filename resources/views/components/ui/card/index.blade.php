@@ -11,8 +11,8 @@
     $baseClasses = 'bg-white border border-neutral-200 transition-[background-color,border-color] duration-180 motion-ease-smooth-out';
     
     $sizeClasses = match ($size) {
-        'sm' => 'p-3 sm:p-4 rounded-lg',
-        default => 'p-4 sm:p-6 rounded-xl',
+        'sm' => 'p-2.5 sm:p-4 rounded-lg',
+        default => 'p-3 sm:p-6 rounded-xl',
     };
 
     $interactiveClasses = $isInteractive 

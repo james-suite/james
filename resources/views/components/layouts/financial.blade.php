@@ -25,7 +25,7 @@
         </x-module-nav-link>
     </x-module-navbar>
 
-    <div class="mt-6">
+    <div>
         {{ $slot }}
     </div>
 </x-layouts.app>

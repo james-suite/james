@@ -40,6 +40,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('evolutionChartBase', (config) => ({
         chartInstance: null,
         resizeHandler: null,
+        themeHandler: null,
         data: config.data,
         incomeLabel: config.incomeLabel,
         expenseLabel: config.expenseLabel,
@@ -59,6 +60,13 @@ document.addEventListener('alpine:init', () => {
             };
             window.addEventListener('resize', this.resizeHandler);
 
+            this.themeHandler = () => {
+                if (this.data) {
+                    this.render(this.data);
+                }
+            };
+            window.addEventListener('james-theme-changed', this.themeHandler);
+
             if (this.data) {
                 this.render(this.data);
             }
@@ -66,6 +74,7 @@ document.addEventListener('alpine:init', () => {
 
         destroy() {
             window.removeEventListener('resize', this.resizeHandler);
+            window.removeEventListener('james-theme-changed', this.themeHandler);
             this.chartInstance?.dispose();
         },
 
@@ -108,27 +117,36 @@ document.addEventListener('alpine:init', () => {
 
             const currentValue = values[todayIndex !== -1 ? todayIndex : values.length - 1] || values[values.length - 1] || 0;
             const mainColor = currentValue >= 0 ? '#10b981' : '#ef4444'; // Emerald or Red
+            const css = getComputedStyle(document.documentElement);
+            const token = (name) => css.getPropertyValue(name).trim();
+            const tooltipBg = token('--color-surface');
+            const tooltipText = token('--color-neutral-900');
+            const tooltipBorder = token('--color-neutral-200');
+            const gridColor = token('--color-neutral-200');
+            const lineRefColor = token('--color-neutral-300');
+            const axisLabelColor = token('--color-neutral-500');
+            const todayColor = token('--color-neutral-400');
 
             const fmt = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
             const option = {
                 grid: {
                     top: 20,
-                    right: 20,
+                    right: 40,
                     bottom: 20,
                     left: 20,
                     containLabel: true
                 },
                 tooltip: {
                     trigger: 'axis',
-                    backgroundColor: '#ffffff',
+                    backgroundColor: tooltipBg,
                     padding: [12, 16],
                     textStyle: {
-                        color: '#1f2937',
+                        color: tooltipText,
                         fontSize: 14,
                         fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
                     },
-                    extraCssText: 'box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border-radius: 0.5rem; border: 1px solid #f3f4f6;',
+                    extraCssText: `box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border-radius: 0.5rem; border: 1px solid ${tooltipBorder};`,
                     formatter: (params) => {
                         const item = params[0];
                         const date = item.name;
@@ -140,11 +158,11 @@ document.addEventListener('alpine:init', () => {
                         const futureExpRaw = data[dataIndex].future_expense || 0;
                         const futureExp = fmt(futureExpRaw);
 
-                        let tooltip = `<div class="font-medium text-gray-500 text-xs mb-2 uppercase">${date}</div>
-                                <div class="font-bold text-gray-900 text-sm mb-2">${val}</div>
+                        let tooltip = `<div class="font-medium text-neutral-500 text-xs mb-2 uppercase">${date}</div>
+                                <div class="font-bold text-neutral-900 text-sm mb-2">${val}</div>
                                 <div class="flex justify-between items-center gap-4 text-xs">
-                                    <span class="text-emerald-600 flex items-center gap-1">↑ ${this.incomeLabel}</span>
-                                    <span class="font-medium text-emerald-600">${inc}</span>
+                                    <span class="text-green-600 flex items-center gap-1">↑ ${this.incomeLabel}</span>
+                                    <span class="font-medium text-green-600">${inc}</span>
                                 </div>
                                 <div class="flex justify-between items-center gap-4 text-xs mt-1">
                                     <span class="text-red-600 flex items-center gap-1">↓ ${this.expenseLabel}</span>
@@ -152,7 +170,7 @@ document.addEventListener('alpine:init', () => {
                                 </div>`;
 
                         if (futureExpRaw > 0) {
-                            tooltip += `<div class="flex justify-between items-center gap-4 text-xs mt-2 pt-2 border-t border-gray-100">
+                            tooltip += `<div class="flex justify-between items-center gap-4 text-xs mt-2 pt-2 border-t border-neutral-200">
                                     <span class="text-amber-600 flex items-center gap-1">Fatura Futura</span>
                                     <span class="font-medium text-amber-600">${futureExp}</span>
                                 </div>`;
@@ -161,7 +179,7 @@ document.addEventListener('alpine:init', () => {
                         return tooltip;
                     },
                     axisPointer: {
-                        lineStyle: { color: '#d1d5db', type: 'dashed' }
+                        lineStyle: { color: lineRefColor, type: 'dashed' }
                     }
                 },
                 xAxis: {
@@ -171,7 +189,7 @@ document.addEventListener('alpine:init', () => {
                     axisLine: { show: false },
                     axisTick: { show: false },
                     axisLabel: {
-                        color: '#9ca3af',
+                        color: axisLabelColor,
                         fontSize: 11,
                         margin: 16,
                         showMaxLabel: true,
@@ -186,13 +204,13 @@ document.addEventListener('alpine:init', () => {
                     min: 'dataMin',
                     scale: true,
                     axisLabel: {
-                        color: '#9ca3af',
+                        color: axisLabelColor,
                         fontSize: 11,
                         formatter: (value) => new Intl.NumberFormat('pt-BR', { notation: 'compact', compactDisplay: 'short' }).format(value)
                     },
                     splitLine: { 
                         show: true,
-                        lineStyle: { color: '#f3f4f6', type: 'dashed' }
+                        lineStyle: { color: gridColor, type: 'dashed' }
                     }
                 },
                 series: [
@@ -225,18 +243,18 @@ document.addEventListener('alpine:init', () => {
                                         show: true, 
                                         formatter: 'Hoje', 
                                         position: 'insideStartTop', 
-                                        color: '#9ca3af',
+                                        color: todayColor,
                                         fontSize: 10
                                     }, 
                                     lineStyle: { 
-                                        color: '#9ca3af', 
+                                        color: todayColor, 
                                         type: 'dashed',
                                         width: 1
                                     } 
                                 }
                             ],
                             symbol: 'none',
-                            lineStyle: { color: '#d1d5db', type: 'solid', width: 1 },
+                            lineStyle: { color: lineRefColor, type: 'solid', width: 1 },
                             label: { show: false }
                         }
                     }

@@ -11,6 +11,8 @@ export default (initialUrl = '') => ({
     scanSession: 0,
     scanFeedbackTimer: null,
     scanner: null,
+    torchSupported: false,
+    torchOn: false,
 
     async pasteUrl() {
         this.pasteError = '';
@@ -68,29 +70,57 @@ export default (initialUrl = '') => ({
 
             const scanner = new Html5Qrcode('nfce-qr-reader', {
                 formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+                experimentalFeatures: { useBarCodeDetectorIfSupported: true },
                 verbose: false,
             });
 
             this.scanner = scanner;
 
-            await scanner.start(
-                { facingMode: 'environment' },
-                {
-                    fps: 10,
-                    qrbox: (width, height) => {
-                        const size = Math.floor(Math.min(width, height) * 0.7);
+            const scanConfig = {
+                fps: 15,
+                aspectRatio: 1,
+                qrbox: (width, height) => {
+                    const size = Math.floor(Math.min(width, height) * 0.8);
 
-                        return { width: size, height: size };
-                    },
+                    return { width: size, height: size };
                 },
-                (decodedText) => this.handleScanSuccess(decodedText, session),
-                () => {},
-            );
+            };
+
+            const onDecoded = (decodedText) => this.handleScanSuccess(decodedText, session);
+
+            try {
+                await scanner.start(
+                    { facingMode: 'environment' },
+                    {
+                        ...scanConfig,
+                        videoConstraints: {
+                            facingMode: 'environment',
+                            width: { ideal: 1920 },
+                            height: { ideal: 1080 },
+                        },
+                    },
+                    onDecoded,
+                    () => {},
+                );
+            } catch (constraintError) {
+                if (constraintError?.name !== 'OverconstrainedError' && constraintError?.name !== 'ConstraintNotSatisfiedError') {
+                    throw constraintError;
+                }
+
+                await scanner.start(
+                    { facingMode: 'environment' },
+                    scanConfig,
+                    onDecoded,
+                    () => {},
+                );
+            }
 
             if (!this.isCurrentScan(session)) {
                 await this.releaseScanner(scanner);
                 return;
             }
+
+            await this.configureCameraFocusAndTorch(scanner);
 
             this.scanStarting = false;
             this.scheduleScanFeedback(session);
@@ -174,9 +204,51 @@ export default (initialUrl = '') => ({
         return this.scanMode && this.scanSession === session;
     },
 
+    async configureCameraFocusAndTorch(scanner) {
+        this.torchSupported = false;
+        this.torchOn = false;
+
+        try {
+            const cameraCapabilities = scanner.getRunningTrackCameraCapabilities?.();
+            const trackCapabilities = scanner.getRunningTrackCapabilities?.() ?? null;
+
+            if (scanner.applyVideoConstraints) {
+                const focusModes = trackCapabilities?.focusMode;
+                if (Array.isArray(focusModes) && focusModes.includes('continuous')) {
+                    await scanner.applyVideoConstraints({
+                        advanced: [{ focusMode: 'continuous' }],
+                    });
+                }
+            }
+
+            if (cameraCapabilities?.torchFeature?.().isSupported?.()) {
+                this.torchSupported = true;
+            } else if (trackCapabilities?.torch) {
+                this.torchSupported = true;
+            }
+        } catch {}
+    },
+
+    async toggleTorch() {
+        if (!this.scanner || !this.torchSupported) {
+            return;
+        }
+
+        const nextState = !this.torchOn;
+
+        try {
+            await this.scanner.applyVideoConstraints({
+                advanced: [{ torch: nextState }],
+            });
+            this.torchOn = nextState;
+        } catch {}
+    },
+
     async stopScanner() {
         this.scanMode = false;
         this.scanStarting = false;
+        this.torchSupported = false;
+        this.torchOn = false;
         this.scanSession++;
         this.clearScanFeedback();
 
