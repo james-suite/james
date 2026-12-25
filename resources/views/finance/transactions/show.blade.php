@@ -10,6 +10,13 @@
         <x-back-button fallback="{{ route('financial.transactions.index') }}" />
 
         @if(!$isSettlementTransaction)
+            @if($transaction->type !== 'transfer')
+                <x-button color="outline" href="{{ route('financial.transactions.create', ['duplicate' => $transaction->id]) }}" class="bg-white">
+                    <x-heroicon-o-document-duplicate class="size-4" />
+                    <span class="hidden sm:inline whitespace-nowrap">Repetir</span>
+                </x-button>
+            @endif
+
             <x-modal.delete
                 action="{{ route('financial.transactions.destroy', $transaction->id) }}"
                 item-name="a transação"

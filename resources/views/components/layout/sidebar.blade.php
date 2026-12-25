@@ -22,6 +22,20 @@
         </button>
     </div>
 
+    <button
+        type="button"
+        class="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs text-neutral-500 transition-colors motion-duration-quick hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-800"
+        aria-label="Abrir busca rápida"
+        x-data="{ isMac: /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) }"
+        @click="$dispatch('open-command-palette')"
+    >
+        <span class="flex items-center gap-2 truncate">
+            <x-heroicon-o-magnifying-glass class="size-3.5 shrink-0 text-neutral-400" />
+            <span class="truncate">Ir para...</span>
+        </span>
+        <kbd class="shrink-0 rounded border border-neutral-200 bg-neutral-100 px-1.5 py-0.5 text-xxs font-semibold text-neutral-500" x-text="isMac ? '⌘K' : 'Ctrl K'"></kbd>
+    </button>
+
     <nav aria-label="Navegação principal" class="flex min-h-0 flex-1 flex-col space-y-0.5 overflow-y-auto">
         {{ $slot }}
     </nav>
@@ -69,7 +83,10 @@
     </x-dropdown>
 </aside>
 
-<header class="sticky top-0 z-20 flex shrink-0 items-center justify-between px-4 w-full min-h-14 border-b border-neutral-200 bg-neutral-100 dark:bg-neutral-950 lg:hidden">
+<header
+    class="sticky top-0 z-20 flex shrink-0 items-center justify-between px-4 w-full min-h-14 border-b border-neutral-200 bg-neutral-100 dark:bg-neutral-950 lg:hidden"
+    style="padding-top: env(safe-area-inset-top, 0px); padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px));"
+>
     <a href="{{ route('dashboard') }}" class="flex items-center">
         <x-app-logo />
     </a>
@@ -77,7 +94,7 @@
     <div class="flex items-center gap-1">
         <a
             href="{{ route('notifications.index') }}"
-            class="relative inline-flex size-10 items-center justify-center rounded-lg text-neutral-700 transition-colors motion-duration-quick hover:bg-neutral-800/5"
+            class="relative inline-flex size-11 items-center justify-center rounded-lg text-neutral-700 transition-colors motion-duration-quick hover:bg-neutral-800/5"
             aria-label="Notificações"
         >
             <x-heroicon-o-bell class="size-5" />
@@ -90,7 +107,7 @@
 
         <button
             type="button"
-            class="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-neutral-700 transition-colors motion-duration-quick hover:bg-neutral-800/5"
+            class="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-neutral-700 transition-colors motion-duration-quick hover:bg-neutral-800/5"
             aria-label="Alternar tema"
             title="Alternar tema"
             x-data="{ dark: window.jamesTheme ? window.jamesTheme.isDark() : false }"

@@ -123,11 +123,24 @@
 
         <!-- Lado Direito (lg:col-span-1): "Saldos por Conta" -->
         <div class="hidden lg:flex lg:col-span-1 flex-col h-full">
+            @php
+                $positiveAccountsSum = (float) collect($accountBalancesChart)->sum('value');
+                $hasNegativeAccounts = ($positiveAccountsSum - (float) $kpi['currentBalance']) > 0.01;
+            @endphp
             <x-card size="sm" class="h-full flex flex-col">
                 <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="text-base font-bold text-neutral-900">Saldos por Conta</h3>
+                    <div class="flex items-center gap-1.5">
+                        <h3 class="text-base font-bold text-neutral-900">Saldos por Conta</h3>
+                        @if($hasNegativeAccounts)
+                            <x-tooltip text="Soma apenas contas com saldo positivo (contas negativas não entram no gráfico).">
+                                <span class="inline-flex cursor-help text-neutral-400 hover:text-neutral-600" aria-label="Critério do total">
+                                    <x-heroicon-o-information-circle class="size-4" />
+                                </span>
+                            </x-tooltip>
+                        @endif
+                    </div>
                     <span class="text-sm font-bold tabular-nums text-neutral-900">
-                        {{ formatCurrency(collect($accountBalancesChart)->sum('value')) }}
+                        {{ formatCurrency($positiveAccountsSum) }}
                     </span>
                 </div>
                 <x-finance.account-balances-chart :chartData="$accountBalancesChart" />

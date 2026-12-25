@@ -14,7 +14,7 @@
         <!-- Main Data Card -->
         <x-card>
             <div class="flex flex-col gap-4 sm:gap-6">
-                <x-form-input label="Descrição" name="description" :value="old('description', $transaction->description ?? '')" placeholder="Descrição" autofocus />
+                <x-form-input label="Descrição" name="description" :value="old('description', $transaction->description ?? ($prefill['description'] ?? ''))" placeholder="Descrição" autofocus />
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start">
                     <div>

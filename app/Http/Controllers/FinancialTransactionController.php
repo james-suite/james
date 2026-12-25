@@ -94,12 +94,48 @@ class FinancialTransactionController extends Controller
         return view('finance.transactions.index', compact('transactions', 'accounts', 'tags', 'hasTrashed'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $accounts = FinancialAccount::active()->orderBy('name')->get();
         $cards = FinancialCreditCard::active()->orderBy('name')->get();
         $defaultAccountId = FinancialAccount::mostUsedRecentId($accounts);
         $defaultCardId = FinancialCreditCard::mostUsedRecentId($cards);
+        $defaultTags = [];
+        $defaultPrimaryTag = null;
+        $prefill = [];
+
+        if ($request->filled('duplicate')) {
+            $source = FinancialTransaction::with(['invoice', 'tags', 'items.tags'])->find($request->integer('duplicate'));
+
+            if ($source && $source->type !== 'transfer') {
+                $isCard = $source->financial_credit_card_id !== null || $source->invoice !== null;
+                $sourceCardId = $source->invoice?->financial_credit_card_id;
+
+                if ($isCard && $sourceCardId && $cards->contains('id', $sourceCardId)) {
+                    $defaultCardId = $sourceCardId;
+                } elseif (! $isCard && $source->financial_account_id && $accounts->contains('id', $source->financial_account_id)) {
+                    $defaultAccountId = $source->financial_account_id;
+                }
+
+                $defaultTags = $source->tags->pluck('id')->all();
+                $defaultPrimaryTag = $source->tags->firstWhere('pivot.is_primary', true)?->id;
+
+                $prefill = [
+                    'description' => $source->description,
+                    'amount' => number_format((float) $source->amount, 2, '.', ''),
+                    'type' => $source->type,
+                    'targetType' => $isCard ? 'card' : 'account',
+                    'items' => $source->items->map(fn ($item): array => [
+                        'description' => $item->description,
+                        'quantity' => $item->quantity,
+                        'unit_price' => number_format((float) $item->unit_price, 2, '.', ''),
+                        'tags' => $item->tags->pluck('id')->all(),
+                        'primary_tag_id' => $item->tags->firstWhere('pivot.is_primary', true)?->id,
+                    ])->values()->all(),
+                ];
+            }
+        }
+
         $tags = FinancialTag::orderBy('name')->get()->map(function ($tag) {
             return [
                 'id' => $tag->id,
@@ -109,7 +145,16 @@ class FinancialTransactionController extends Controller
             ];
         });
 
-        return view('finance.transactions.create', compact('accounts', 'cards', 'tags', 'defaultAccountId', 'defaultCardId'));
+        return view('finance.transactions.create', compact(
+            'accounts',
+            'cards',
+            'tags',
+            'defaultAccountId',
+            'defaultCardId',
+            'defaultTags',
+            'defaultPrimaryTag',
+            'prefill'
+        ));
     }
 
     public function store(StoreFinancialTransactionRequest $request): RedirectResponse
@@ -117,7 +162,9 @@ class FinancialTransactionController extends Controller
         $validated = $request->validated();
         $hasItems = ! empty($validated['items']);
 
-        DB::transaction(function () use ($validated, $hasItems): void {
+        $createdTransaction = null;
+
+        DB::transaction(function () use ($validated, $hasItems, &$createdTransaction): void {
             $mode = $validated['mode'];
 
             if ($mode === 'single') {
@@ -222,15 +269,30 @@ class FinancialTransactionController extends Controller
                 $firstTransaction = $transactions->first();
                 if ($firstTransaction) {
                     $this->syncAttachments($firstTransaction, $validated);
+                    $createdTransaction = $firstTransaction;
                 }
             }
 
             if ($mode === 'single' && isset($transaction)) {
                 $this->syncAttachments($transaction, $validated);
+                $createdTransaction = $transaction;
             }
         });
 
-        return redirect()->route('financial.transactions.index')->with('success', 'Transação criada com sucesso.');
+        $redirect = redirect()
+            ->route('financial.transactions.index')
+            ->with('success', 'Transação criada com sucesso.');
+
+        if ($createdTransaction) {
+            $redirect->with('toast', [
+                'type' => 'success',
+                'message' => 'Transação criada com sucesso.',
+                'actionUrl' => route('financial.transactions.show', $createdTransaction),
+                'actionLabel' => 'Ver transação',
+            ]);
+        }
+
+        return $redirect;
     }
 
     public function importNfce(StoreNfceImportRequest $request, NfceSourceResolver $sourceResolver): RedirectResponse

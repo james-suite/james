@@ -24,6 +24,10 @@
     background: var(--color-neutral-900);
 }
 
+.dark .t-toggle[data-color="neutral"][data-on="true"] .t-toggle-thumb {
+    background: var(--color-neutral-950);
+}
+
 .t-toggle[data-color="accent"][data-on="true"] {
     background: var(--color-accent);
 }

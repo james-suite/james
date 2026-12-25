@@ -1184,6 +1184,45 @@ it('does not retry an NFC-e that is already imported', function () {
     Bus::assertNothingDispatched();
 });
 
+it('prefills create form when duplicating an existing transaction and flashes toast action on store', function () {
+    $account = FinancialAccount::factory()->create();
+    $tag = FinancialTag::factory()->create();
+    $source = FinancialTransaction::factory()->create([
+        'financial_account_id' => $account->id,
+        'description' => 'Padaria da Esquina',
+        'amount' => 42.50,
+        'type' => 'expense',
+    ]);
+    $source->tags()->attach($tag, ['is_primary' => true]);
+
+    $this->get(route('financial.transactions.create', ['duplicate' => $source->id]))
+        ->assertSuccessful()
+        ->assertViewHas('prefill', fn (array $prefill): bool => $prefill['description'] === 'Padaria da Esquina'
+            && $prefill['amount'] === '42.50'
+            && $prefill['type'] === 'expense'
+            && $prefill['targetType'] === 'account')
+        ->assertViewHas('defaultTags', [$tag->id])
+        ->assertViewHas('defaultPrimaryTag', $tag->id);
+
+    $response = $this->post(route('financial.transactions.store'), [
+        'mode' => 'single',
+        'targetType' => 'account',
+        'financial_account_id' => $account->id,
+        'type' => 'expense',
+        'amount' => 42.50,
+        'description' => 'Padaria da Esquina',
+        'date' => now()->toDateString(),
+        'status' => TransactionStatus::Posted->value,
+    ]);
+
+    $created = FinancialTransaction::latest('id')->first();
+
+    $response->assertRedirect(route('financial.transactions.index'))
+        ->assertSessionHas('success', 'Transação criada com sucesso.')
+        ->assertSessionHas('toast', fn (array $toast): bool => $toast['actionUrl'] === route('financial.transactions.show', $created)
+            && $toast['actionLabel'] === 'Ver transação');
+});
+
 function nfceImportUrl(): string
 {
     return 'https://dfe-portal.svrs.rs.gov.br/Dfe/QrCodeNFce?p=43111111111111111111111111111111111111111111%7C3%7C1';

@@ -12,7 +12,7 @@
     $colorClasses = match ($color) {
         'red' => 'bg-red-600 not-disabled:hover:bg-red-700 text-white dark:text-neutral-950 border-transparent',
         'success' => 'bg-green-600 not-disabled:hover:bg-green-700 text-white dark:text-neutral-950 border-transparent',
-        'outline' => 'bg-white border border-neutral-200 not-disabled:hover:border-neutral-400 not-disabled:hover:bg-neutral-50 not-disabled:active:bg-neutral-100 text-neutral-700 not-disabled:hover:text-neutral-950',
+        'outline' => 'bg-white border border-neutral-200 not-disabled:hover:border-neutral-400 not-disabled:hover:bg-neutral-50 not-disabled:active:bg-neutral-100 text-neutral-700 not-disabled:hover:text-neutral-900',
         'danger-outline' => 'bg-white text-red-600 not-disabled:hover:text-red-700 border border-red-200 not-disabled:hover:border-red-600 not-disabled:hover:bg-red-50',
         'ghost' => 'bg-transparent text-neutral-600 not-disabled:hover:text-neutral-900 not-disabled:hover:bg-neutral-800/5 not-disabled:active:bg-neutral-800/10 border-transparent',
         'danger-ghost' => 'bg-transparent text-red-600 not-disabled:hover:text-red-700 not-disabled:hover:bg-red-50 border-transparent',

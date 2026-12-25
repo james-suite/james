@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
+use App\Models\FinancialCreditCardInvoice;
 use App\Services\FinanceDashboardService;
 use App\Services\SettlementBalanceCalculator;
 use Illuminate\Http\Request;
@@ -23,16 +24,73 @@ class DashboardController extends Controller
         $today = Carbon::today();
         $financialSummary = $this->financeDashboardService->getKpiNumbers();
         $settlements = $this->getSettlementSummary();
+        $upcomingFinancial = $this->getUpcomingFinancial($today);
 
         return view('dashboard', [
             'today' => $today,
             'financialSummary' => $financialSummary,
             'settlementSummary' => $settlements['summary'],
             'settlements' => $settlements['items'],
+            'upcomingFinancial' => $upcomingFinancial,
             'contactCount' => Contact::count(),
             'unreadNotificationCount' => $user->unreadNotificationsCount(),
             'recentNotifications' => $user->unreadNotifications()->latest()->limit(3)->get(),
         ]);
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function getUpcomingFinancial(Carbon $today): Collection
+    {
+        $overdueInvoices = FinancialCreditCardInvoice::withTotalAmount()
+            ->unpaid()
+            ->withoutInvestments()
+            ->with('creditCard:id,name')
+            ->where('due_date', '<', $today)
+            ->orderBy('due_date')
+            ->get()
+            ->map(function (FinancialCreditCardInvoice $invoice): ?array {
+                $remaining = round(max(0, $invoice->total() - (float) $invoice->amount_paid), 2);
+                if ($remaining <= 0) {
+                    return null;
+                }
+
+                return [
+                    'title' => 'Fatura '.($invoice->creditCard?->name ?? 'Cartão'),
+                    'subtitle' => 'Venceu em '.formatShort($invoice->due_date),
+                    'amount' => $remaining,
+                    'type' => 'expense',
+                    'overdue' => true,
+                    'url' => route('financial.cards.invoices.show', [$invoice->financial_credit_card_id, $invoice->id]),
+                ];
+            })
+            ->filter();
+
+        $nextWeekEnd = $today->copy()->addDays(7);
+        $upcomingItems = $this->financeDashboardService->getJamesRadar($today)
+            ->filter(fn ($item): bool => $item->date->lte($nextWeekEnd))
+            ->map(function ($item): array {
+                $url = route('financial.dashboard');
+                if (! empty($item->is_invoice) && $item->invoice) {
+                    $url = route('financial.cards.invoices.show', [$item->invoice->financial_credit_card_id, $item->invoice->id]);
+                } elseif (! empty($item->is_recurrence) && ! empty($item->recurrence_id)) {
+                    $url = route('financial.recurrences.show', $item->recurrence_id);
+                } elseif ($item->id) {
+                    $url = route('financial.transactions.show', $item->id);
+                }
+
+                return [
+                    'title' => $item->description,
+                    'subtitle' => formatShortWithWeekday($item->date),
+                    'amount' => (float) $item->amount,
+                    'type' => $item->type,
+                    'overdue' => false,
+                    'url' => $url,
+                ];
+            });
+
+        return $overdueInvoices->concat($upcomingItems)->take(5)->values();
     }
 
     /**

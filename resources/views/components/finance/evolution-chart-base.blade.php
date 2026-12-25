@@ -242,9 +242,11 @@ document.addEventListener('alpine:init', () => {
                                     label: { 
                                         show: true, 
                                         formatter: 'Hoje', 
-                                        position: 'insideStartTop', 
+                                        position: 'insideEndTop',
+                                        distance: 4,
                                         color: todayColor,
-                                        fontSize: 10
+                                        fontSize: 11,
+                                        fontWeight: 600
                                     }, 
                                     lineStyle: { 
                                         color: todayColor, 

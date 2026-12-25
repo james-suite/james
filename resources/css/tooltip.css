@@ -6,7 +6,7 @@
     --tt-delay: var(--duration-micro);
     --tt-in-ease: var(--ease-out);
     --tt-out-ease: var(--ease-out);
-    --tt-bg: var(--color-white);
+    --tt-bg: var(--color-surface);
     --tt-fg: var(--color-neutral-800);
 }
 
@@ -32,6 +32,14 @@
     pointer-events: none;
     width: max-content;
     max-width: 16rem;
+}
+
+.dark .t-tt,
+.dark .t-tt-teleported {
+    box-shadow:
+        0 0 0 1px var(--color-neutral-300),
+        0 2px 6px 0 rgb(0 0 0 / 28%),
+        0 8px 24px 0 rgb(0 0 0 / 40%);
 }
 
 /* CSS-based standard tooltip (kept for backward compatibility if any static ones remain without Alpine) */

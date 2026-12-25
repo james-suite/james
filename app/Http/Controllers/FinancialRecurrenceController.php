@@ -39,7 +39,25 @@ class FinancialRecurrenceController extends Controller
 
         $hasTrashed = FinancialRecurrence::onlyTrashed()->exists();
 
-        return view('finance.recurrences.index', compact('recurrences', 'hasTrashed'));
+        $activeRecurrences = FinancialRecurrence::active()->get(['amount', 'type', 'frequency']);
+        $monthlyExpenses = round((float) $activeRecurrences
+            ->where('type', 'expense')
+            ->sum(fn (FinancialRecurrence $r): float => $r->frequency === 'yearly' ? (float) $r->amount / 12 : (float) $r->amount), 2);
+        $annualExpenses = round((float) $activeRecurrences
+            ->where('type', 'expense')
+            ->sum(fn (FinancialRecurrence $r): float => $r->frequency === 'yearly' ? (float) $r->amount : (float) $r->amount * 12), 2);
+        $monthlyIncome = round((float) $activeRecurrences
+            ->where('type', 'income')
+            ->sum(fn (FinancialRecurrence $r): float => $r->frequency === 'yearly' ? (float) $r->amount / 12 : (float) $r->amount), 2);
+
+        $summary = [
+            'activeCount' => $activeRecurrences->count(),
+            'monthlyExpenses' => $monthlyExpenses,
+            'annualExpenses' => $annualExpenses,
+            'monthlyIncome' => $monthlyIncome,
+        ];
+
+        return view('finance.recurrences.index', compact('recurrences', 'hasTrashed', 'summary'));
     }
 
     /**

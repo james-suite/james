@@ -99,15 +99,15 @@
                     
                     <div class="flex min-w-0 items-center gap-1.5">
                         @foreach($visibleTags as $tag)
-                            <span class="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xxs font-semibold"
-                                  style="background-color: {{ $tag->color_hex }}15; color: {{ $tag->color_hex }}; border-color: {{ $tag->color_hex }}40;">
+                            <span class="tag-chip inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xxs font-semibold"
+                                  style="--tag-color: {{ $tag->color_hex }};">
                                 @if(isset($primary) && $tag->id === $primary->id)
                                     <span class="relative -ml-0.5 shrink-0 text-yellow-500">
                                         <x-heroicon-s-star class="size-2.5" />
                                     </span>
                                 @endif
                                 <x-dynamic-component :component="$tag->icon" class="size-3" />
-                                <span class="max-w-[80px] truncate">{{ $tag->name }}</span>
+                                <span class="max-w-20 truncate">{{ $tag->name }}</span>
                             </span>
                         @endforeach
 
@@ -156,13 +156,13 @@
                                     <span class="text-xxs uppercase font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ring-1 ring-inset ring-purple-600/20 shrink-0 flex items-center gap-1"><x-heroicon-o-document-text class="size-3" /> Fatura</span>
                                 @endif
                             </h3>
-                            <div class="flex items-center gap-2 text-sm text-neutral-500">
-                                <span>{{ formatShortWithWeekday($transaction->date) }}</span>
-                                <span>&bull;</span>
+                            <div class="flex min-w-0 items-center gap-2 text-sm text-neutral-500">
+                                <span class="shrink-0 whitespace-nowrap">{{ formatShortWithWeekday($transaction->date) }}</span>
+                                <span class="shrink-0">&bull;</span>
                                 @if($transaction->invoice)
-                                    <span class="truncate flex items-center gap-1"><x-heroicon-o-credit-card class="size-3" /> {{ $transaction->invoice->creditCard->name }}</span>
+                                    <span class="flex min-w-0 items-center gap-1"><x-heroicon-o-credit-card class="size-3 shrink-0" /><span class="truncate">{{ $transaction->invoice->creditCard->name }}</span></span>
                                 @elseif($transaction->account)
-                                    <span class="truncate flex items-center gap-1"><x-heroicon-o-building-library class="size-3" /> {{ $transaction->account->name }}</span>
+                                    <span class="flex min-w-0 items-center gap-1"><x-heroicon-o-building-library class="size-3 shrink-0" /><span class="truncate">{{ $transaction->account->name }}</span></span>
                                 @endif
                             </div>
                         </div>

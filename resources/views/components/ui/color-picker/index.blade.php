@@ -16,7 +16,7 @@
         <!-- Dynamic color overlay from parent -->
         <div class="absolute inset-0" {{ $attributes->only(['style', 'x-bind:style', ':style']) }}></div>
 
-        <div class="z-10 bg-white/30 rounded-full p-1 backdrop-blur-sm pointer-events-none relative">
+        <div class="z-10 bg-white/30 rounded-full p-1 pointer-events-none relative">
             <x-dynamic-component :component="$icon" class="size-4 text-neutral-900 drop-shadow-md" />
         </div>
     </div>

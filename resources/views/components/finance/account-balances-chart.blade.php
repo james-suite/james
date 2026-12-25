@@ -1,7 +1,7 @@
 @props(['chartData' => []])
 
 @php
-    $palette = ['#4F46E5', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#06B6D4', '#F43F5E'];
+    $palette = ['#F58216', '#10B981', '#284B63', '#D97706', '#0891B2', '#C0262D', '#65A30D'];
     $nonZeroAccounts = collect($chartData)
         ->filter(fn ($item) => (float) ($item['value'] ?? 0) !== 0.0)
         ->sortByDesc('value')

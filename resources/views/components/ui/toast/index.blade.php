@@ -1,10 +1,15 @@
 @php
     $hasInitialToast = session()->has('toast') || session()->has('success') || session()->has('error') || session()->has('warning');
 
+    $initialActionUrl = null;
+    $initialActionLabel = null;
+
     if (session()->has('toast')) {
         $toast = session('toast');
         $initialType = $toast['type'] ?? 'info';
         $initialMessage = $toast['message'] ?? '';
+        $initialActionUrl = $toast['actionUrl'] ?? null;
+        $initialActionLabel = $toast['actionLabel'] ?? null;
     } elseif (session()->has('error')) {
         $initialType = 'error';
         $initialMessage = session('error');
@@ -17,13 +22,15 @@
     }
 @endphp
 
-<div class="fixed top-0 inset-x-0 flex items-start justify-center lg:justify-end p-4 z-60 pointer-events-none">
+<div class="fixed top-0 inset-x-0 flex items-start justify-center lg:justify-end p-4 z-60 pointer-events-none" style="padding-top: max(1rem, env(safe-area-inset-top, 0px));">
 
         <div x-data="{
                 show: {{ $hasInitialToast ? 'true' : 'false' }},
                 progress: 100,
                 message: {{ Js::from($initialMessage) }},
                 type: {{ Js::from($initialType) }},
+                actionUrl: {{ Js::from($initialActionUrl) }},
+                actionLabel: {{ Js::from($initialActionLabel) }},
                 durationMs: 4000,
                 remainingMs: 4000,
                 lastTickAt: null,
@@ -39,6 +46,8 @@
                 showToast(detail) {
                     this.message = detail?.message ?? '';
                     this.type = detail?.type ?? 'info';
+                    this.actionUrl = detail?.actionUrl ?? null;
+                    this.actionLabel = detail?.actionLabel ?? null;
                     this.show = true;
                     this.startTimer();
                 },
@@ -103,7 +112,12 @@
                         <x-heroicon-o-information-circle class="w-5 h-5 text-blue-600" />
                 </div>
                 {{-- Mensagem e Botão de Fechar --}}
-                <div class="flex-1 text-sm font-medium text-neutral-800" x-text="message"></div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-sm font-medium text-neutral-800" x-text="message"></div>
+                    <template x-if="actionUrl && actionLabel">
+                        <a :href="actionUrl" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline" x-text="actionLabel"></a>
+                    </template>
+                </div>
                 <button type="button" class="cursor-pointer shrink-0" aria-label="Fechar mensagem" @click="close()">
                     <x-heroicon-o-x-mark class="size-6" />
                 </button>

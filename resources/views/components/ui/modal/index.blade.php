@@ -99,7 +99,7 @@
              x-show="open">
             
 
-            <div class="absolute inset-0 bg-neutral-900/50 backdrop-blur-sm transition-opacity"
+            <div class="absolute inset-0 bg-neutral-900/50 transition-opacity"
                  aria-hidden="true"
                  x-show="open"
                  x-transition:enter="motion-ease-smooth-out motion-duration-fast"

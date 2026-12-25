@@ -5,6 +5,8 @@ use App\Enums\SettlementType;
 use App\Enums\TransactionStatus;
 use App\Models\Contact;
 use App\Models\FinancialAccount;
+use App\Models\FinancialCreditCard;
+use App\Models\FinancialCreditCardInvoice;
 use App\Models\FinancialTransaction;
 use App\Models\Settlement;
 use App\Models\User;
@@ -94,6 +96,29 @@ it('ignores an excess settlement payment before calculating a future dashboard d
             && $summary['netBalance'] === 20.0
             && $summary['pendingCount'] === 1)
         ->assertViewHas('settlements', fn ($settlements): bool => $settlements->first()->net_balance === 20.0);
+});
+
+it('includes overdue unpaid credit card invoices in upcomingFinancial', function () {
+    $account = FinancialAccount::factory()->create(['type' => FinancialAccountType::Checking]);
+    $card = FinancialCreditCard::factory()->create(['financial_account_id' => $account->id, 'name' => 'Cartão Teste']);
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'due_date' => now()->subDays(3)->toDateString(),
+        'paid_at' => null,
+        'amount_paid' => 0,
+    ]);
+    FinancialTransaction::factory()->create([
+        'financial_credit_card_invoice_id' => $invoice->id,
+        'type' => 'expense',
+        'amount' => 250,
+        'status' => TransactionStatus::Pending,
+    ]);
+
+    $this->get(route('dashboard'))
+        ->assertSuccessful()
+        ->assertViewHas('upcomingFinancial', fn ($items): bool => $items->count() === 1
+            && $items->first()['overdue'] === true
+            && $items->first()['amount'] === 250.0);
 });
 
 it('requires authentication', function () {

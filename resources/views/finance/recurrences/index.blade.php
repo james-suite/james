@@ -8,6 +8,38 @@
         @endif
     </x-page-header>
 
+    @if(($summary['activeCount'] ?? 0) > 0)
+        <div class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            <x-finance.kpi-card
+                title="Custo Mensal Estimado"
+                :value="formatCurrency($summary['monthlyExpenses'])"
+                icon="heroicon-o-arrow-path"
+                color="red"
+            >
+                {{ $summary['activeCount'] === 1 ? '1 recorrência ativa' : $summary['activeCount'] . ' recorrências ativas' }}
+            </x-finance.kpi-card>
+
+            <x-finance.kpi-card
+                title="Projeção Anual (Despesas)"
+                :value="formatCurrency($summary['annualExpenses'])"
+                icon="heroicon-o-calendar-days"
+                color="neutral"
+            >
+                Mensais × 12 + anuais
+            </x-finance.kpi-card>
+
+            <x-finance.kpi-card
+                title="Receitas Recorrentes / Mês"
+                :value="formatCurrency($summary['monthlyIncome'])"
+                icon="heroicon-o-arrow-trending-up"
+                :color="$summary['monthlyIncome'] > 0 ? 'green' : 'neutral'"
+                class="col-span-2 sm:col-span-1"
+            >
+                Média mensal ativa
+            </x-finance.kpi-card>
+        </div>
+    @endif
+
     <x-filter-bar
         action="{{ route('financial.recurrences.index') }}"
         searchPlaceholder="Buscar por título..."

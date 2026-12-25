@@ -45,12 +45,14 @@
             </x-nav-link>
         </x-sidebar>
 
-        <main class="bg-shell-dots flex-1 min-w-0 min-h-0 overflow-x-clip bg-neutral-50 p-2.5 pb-24 sm:p-6 sm:pb-24 lg:overflow-y-auto lg:rounded-xl lg:border lg:border-neutral-200 lg:p-8 lg:pb-8">
+        <main class="bg-shell-dots pb-mobile-nav flex-1 min-w-0 min-h-0 overflow-x-clip bg-neutral-50 p-2.5 sm:p-6 lg:overflow-y-auto lg:rounded-xl lg:border lg:border-neutral-200 lg:p-8 lg:pb-8">
             {{ $slot }}
         </main>
     </div>
 
     <x-mobile-bottom-nav :unreadNotificationCount="$unreadNotificationCount" />
+
+    <x-command-palette />
 
     <x-toast />
 </body>

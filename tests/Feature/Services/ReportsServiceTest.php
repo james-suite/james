@@ -4,6 +4,7 @@ use App\Enums\TransactionStatus;
 use App\Models\FinancialAccount;
 use App\Models\FinancialCreditCard;
 use App\Models\FinancialCreditCardInvoice;
+use App\Models\FinancialRecurrence;
 use App\Models\FinancialTag;
 use App\Models\FinancialTransaction;
 use App\Services\ReportsService;
@@ -270,4 +271,33 @@ it('applies invoice initial balance and period cash flows consistently in report
             'expense' => 150.0,
             'value' => 1150.0,
         ]);
+});
+
+it('stops generating virtual recurrence transactions after end_date', function () {
+    $account = FinancialAccount::factory()->create();
+
+    FinancialRecurrence::factory()->create([
+        'title' => 'Assinatura Temporária',
+        'financial_account_id' => $account->id,
+        'financial_credit_card_id' => null,
+        'type' => 'expense',
+        'amount' => 100,
+        'frequency' => 'monthly',
+        'start_date' => '2026-01-10',
+        'next_processing_date' => '2026-01-10',
+        'end_date' => '2026-02-15',
+        'is_active' => true,
+    ]);
+
+    $report = (new ReportsService)->getAll(
+        Carbon::parse('2026-01-01'),
+        Carbon::parse('2026-04-30'),
+        [$account->id],
+    );
+
+    $virtual = $report['transactions']->filter(fn ($t) => $t->is_virtual === true);
+
+    expect($virtual)->toHaveCount(2)
+        ->and($virtual->pluck('date')->map->toDateString()->values()->all())
+        ->toBe(['2026-01-10', '2026-02-10']);
 });

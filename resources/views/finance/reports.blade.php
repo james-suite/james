@@ -332,7 +332,56 @@
                 }
 
                 const isDark = window.jamesTheme?.isDark() ?? false;
-                const data = @json($sankey);
+                const rawData = @json($sankey);
+                const fmtBrl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v) || 0);
+
+                const groupTail = (rawNodes, rawLinks, maxPerSide = 8) => {
+                    const nodeMap = new Map(rawNodes.map(n => [n.name, n]));
+                    const pinned = new Set(['Fluxo de Caixa', 'Saldo', 'Saldo Anterior', 'Saldo Inicial']);
+                    const inLinks = rawLinks.filter(l => l.target === 'Fluxo de Caixa');
+                    const outLinks = rawLinks.filter(l => l.source === 'Fluxo de Caixa');
+
+                    const collapseSide = (links, side) => {
+                        const fixed = links.filter(l => pinned.has(side === 'in' ? l.source : l.target));
+                        const dynamic = links
+                            .filter(l => !pinned.has(side === 'in' ? l.source : l.target))
+                            .sort((a, b) => b.value - a.value);
+
+                        if (dynamic.length <= maxPerSide) {
+                            return { links: [...fixed, ...dynamic], extraNodes: [] };
+                        }
+
+                        const kept = dynamic.slice(0, maxPerSide);
+                        const rest = dynamic.slice(maxPerSide);
+                        const restSum = Math.round(rest.reduce((acc, l) => acc + l.value, 0) * 100) / 100;
+                        const otherName = side === 'in'
+                            ? `Outras receitas (${rest.length})`
+                            : `Outras despesas (${rest.length})`;
+
+                        const otherLink = side === 'in'
+                            ? { source: otherName, target: 'Fluxo de Caixa', value: restSum }
+                            : { source: 'Fluxo de Caixa', target: otherName, value: restSum };
+
+                        return {
+                            links: [...fixed, ...kept, otherLink],
+                            extraNodes: [{ name: otherName, itemStyle: { color: isDark ? '#766e64' : '#9a9286' } }],
+                        };
+                    };
+
+                    const inRes = collapseSide(inLinks, 'in');
+                    const outRes = collapseSide(outLinks, 'out');
+                    const finalLinks = [...inRes.links, ...outRes.links];
+                    const usedNames = new Set(finalLinks.flatMap(l => [l.source, l.target]));
+                    const finalNodes = [
+                        ...rawNodes.filter(n => usedNames.has(n.name)),
+                        ...inRes.extraNodes,
+                        ...outRes.extraNodes,
+                    ];
+
+                    return { nodes: finalNodes, links: finalLinks };
+                };
+
+                const data = groupTail(rawData.nodes || [], rawData.links || []);
 
                 this.sankeyChart.setOption({
                     tooltip: {
@@ -341,9 +390,16 @@
                         backgroundColor: isDark ? '#262624' : '#ffffff',
                         borderColor: isDark ? '#31312f' : '#e5e5e2',
                         textStyle: { color: isDark ? '#ecece8' : '#1f1d1a' },
+                        formatter: (params) => {
+                            if (params.dataType === 'edge') {
+                                return `${params.data.source} → ${params.data.target}<br/><strong>${fmtBrl(params.value)}</strong>`;
+                            }
+                            return `${params.name}<br/><strong>${fmtBrl(params.value)}</strong>`;
+                        },
                     },
                     series: [{
                         type: 'sankey',
+                        nodeGap: 10,
                         data: data.nodes,
                         links: data.links,
                         emphasis: { focus: 'adjacency' },

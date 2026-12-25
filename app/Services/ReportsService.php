@@ -94,6 +94,10 @@ class ReportsService
             }
 
             while ($currentDate->between($startDate, $endDate)) {
+                if ($recurrence->end_date !== null && $currentDate->gt($recurrence->end_date)) {
+                    break;
+                }
+
                 $t = new FinancialTransaction([
                     'type' => $recurrence->type,
                     'amount' => $recurrence->amount,

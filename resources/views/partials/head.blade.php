@@ -34,7 +34,11 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="shortcut icon" href="/favicon.ico" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="James" />
+<meta name="theme-color" content="#f2f2ef" id="james-theme-color" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +61,10 @@
                 root.classList.add('theme-switching');
             }
             root.classList.toggle('dark', isDark);
+            const themeMeta = document.getElementById('james-theme-color');
+            if (themeMeta) {
+                themeMeta.setAttribute('content', isDark ? '#171716' : '#f2f2ef');
+            }
             if (notify) {
                 void root.offsetHeight;
                 requestAnimationFrame(() => {

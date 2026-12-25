@@ -48,8 +48,54 @@
         </x-finance.kpi-card>
     </section>
 
-    @if($settlements->isNotEmpty() || $recentNotifications->isNotEmpty())
-        <section class="grid grid-cols-1 gap-4 lg:gap-6 {{ $settlements->isNotEmpty() && $recentNotifications->isNotEmpty() ? 'lg:grid-cols-2' : '' }}">
+    @php
+        $hasUpcoming = ($upcomingFinancial ?? collect())->isNotEmpty();
+        $panelCount = ($hasUpcoming ? 1 : 0) + ($settlements->isNotEmpty() ? 1 : 0) + ($recentNotifications->isNotEmpty() ? 1 : 0);
+    @endphp
+
+    @if($panelCount > 0)
+        <section class="grid grid-cols-1 gap-4 lg:gap-6 {{ $panelCount >= 2 ? 'lg:grid-cols-2' : '' }}">
+            @if($hasUpcoming)
+                <x-card>
+                    <div class="mb-5 flex items-start justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-neutral-900">Atenção financeira</h2>
+                            <p class="mt-1 text-sm text-neutral-500">Faturas vencidas e próximos 7 dias.</p>
+                        </div>
+                        <a href="{{ route('financial.dashboard') }}" class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
+                            Ver finanças
+                            <x-heroicon-m-arrow-right class="size-4" />
+                        </a>
+                    </div>
+
+                    @foreach($upcomingFinancial as $item)
+                        <a href="{{ $item['url'] }}" class="group flex items-center gap-3 border-t border-neutral-100 py-3 first:border-0 first:pt-0 last:pb-0">
+                            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ $item['overdue'] ? 'bg-red-50 text-red-600' : ($item['type'] === 'income' ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600') }}">
+                                @if($item['overdue'])
+                                    <x-heroicon-o-exclamation-circle class="size-4" />
+                                @elseif($item['type'] === 'income')
+                                    <x-heroicon-o-arrow-trending-up class="size-4" />
+                                @else
+                                    <x-heroicon-o-calendar-days class="size-4" />
+                                @endif
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-2">
+                                    <span class="truncate text-sm font-semibold text-neutral-900 group-hover:text-brand-700">{{ $item['title'] }}</span>
+                                    @if($item['overdue'])
+                                        <span class="shrink-0 rounded bg-red-50 px-1.5 py-0.5 text-xxs font-bold uppercase text-red-700">Vencida</span>
+                                    @endif
+                                </span>
+                                <span class="mt-0.5 block text-xs text-neutral-500">{{ $item['subtitle'] }}</span>
+                            </span>
+                            <span class="shrink-0 text-sm font-bold tabular-nums {{ $item['type'] === 'income' ? 'text-green-700' : 'text-red-700' }}">
+                                {{ $item['type'] === 'income' ? '+' : '-' }} {{ formatCurrency($item['amount']) }}
+                            </span>
+                        </a>
+                    @endforeach
+                </x-card>
+            @endif
+
             @if($settlements->isNotEmpty())
                 <x-card>
                     <div class="mb-5 flex items-start justify-between gap-4">

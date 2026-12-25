@@ -2,7 +2,14 @@
     <!-- Header: Title and value + Periods -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
         <div>
-            <h3 class="text-sm font-medium text-neutral-500 mb-1">Evolução do Saldo</h3>
+            <div class="flex items-center gap-1.5 mb-1">
+                <h3 class="text-sm font-medium text-neutral-500">Evolução do Saldo</h3>
+                <x-tooltip text="Considera movimentações em conta e faturas de cartão na data de vencimento/pagamento.">
+                    <span class="inline-flex cursor-help text-neutral-400 hover:text-neutral-600" aria-label="Critério do gráfico">
+                        <x-heroicon-o-information-circle class="size-4" />
+                    </span>
+                </x-tooltip>
+            </div>
             <div class="text-3xl font-bold text-neutral-900 tabular-nums" x-text="currentFormattedValue">
                 R$ 0,00
             </div>

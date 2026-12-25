@@ -380,3 +380,52 @@ it('applies paid and partially paid invoice cash flows in getNetWorthChartData',
 
     Carbon::setTestNow();
 });
+
+it('projects yearly recurrences only in their scheduled month and respects mid-month end_date', function () {
+    $referenceDate = Carbon::parse('2026-12-10');
+    $account = FinancialAccount::factory()->create(['type' => FinancialAccountType::Checking]);
+
+    FinancialTransaction::factory()->posted()->create([
+        'financial_account_id' => $account->id,
+        'type' => 'income',
+        'amount' => 5000,
+        'date' => '2026-12-01',
+    ]);
+
+    // Yearly expense due in December should NOT be projected into January or February
+    FinancialRecurrence::factory()->create([
+        'title' => 'Seguro Anual',
+        'financial_account_id' => $account->id,
+        'financial_credit_card_id' => null,
+        'type' => 'expense',
+        'amount' => 1200,
+        'frequency' => 'yearly',
+        'start_date' => '2026-12-15',
+        'next_processing_date' => '2026-12-15',
+        'end_date' => null,
+        'is_active' => true,
+    ]);
+
+    // Monthly expense ending mid-January should apply in Dec and Jan, but NOT Feb
+    FinancialRecurrence::factory()->create([
+        'title' => 'Curso Curto',
+        'financial_account_id' => $account->id,
+        'financial_credit_card_id' => null,
+        'type' => 'expense',
+        'amount' => 200,
+        'frequency' => 'monthly',
+        'start_date' => '2026-12-12',
+        'next_processing_date' => '2026-12-12',
+        'end_date' => '2027-01-20',
+        'is_active' => true,
+    ]);
+
+    $projections = (new FinanceDashboardService)->getCashFlowProjections($referenceDate);
+
+    // Dec: 5000 - 1200 - 200 = 3600
+    // Jan: 3600 - 200 = 3400 (yearly NOT repeated; monthly included despite end_date Jan 20 < Jan 31)
+    // Feb: 3400 (both excluded)
+    expect($projections['currentMonth'])->toEqual(3600.0)
+        ->and($projections['nextMonth'])->toEqual(3400.0)
+        ->and($projections['afterNextMonth'])->toEqual(3400.0);
+});

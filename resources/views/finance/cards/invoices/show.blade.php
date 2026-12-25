@@ -52,7 +52,7 @@
             </div>
         </x-slot:subtitle>
 
-        <x-tooltip text="Exportar PDF" class="inline-flex">
+        <x-tooltip text="Exportar PDF" class="inline-flex shrink-0">
             <x-button
                 :href="route('financial.cards.invoices.export', [$card, $invoice])"
                 color="outline"
@@ -63,7 +63,7 @@
             </x-button>
         </x-tooltip>
 
-        <x-modal.trigger name="edit-invoice-modal">
+        <x-modal.trigger name="edit-invoice-modal" class="shrink-0">
             <x-tooltip text="Editar fatura" :class="$hasOtherActions ? 'inline-flex' : 'flex w-full sm:w-auto'">
                 <x-button
                     type="button"
@@ -81,7 +81,7 @@
                 <x-modal.trigger name="unpay-invoice-modal">
                     <x-button type="button" color="outline" class="w-full bg-white text-orange-600 hover:bg-orange-50 border-orange-200 sm:w-auto">
                         <x-heroicon-o-arrow-uturn-left class="size-4" />
-                        <span>Reabrir Fatura</span>
+                        <span class="whitespace-nowrap">Reabrir Fatura</span>
                     </x-button>
                 </x-modal.trigger>
             </div>

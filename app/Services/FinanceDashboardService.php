@@ -257,15 +257,7 @@ class FinanceDashboardService
 
         // Recorrências do próximo mês (filtradas do cache)
         $recurrencesNext = $this->getActiveRecurrences()
-            ->filter(function ($r) use ($nextMonthStart, $nextMonthEnd) {
-                $effectiveDate = $r->financial_credit_card_id && $r->financialCreditCard
-                    ? $r->financialCreditCard->resolveInvoiceDueDate($r->next_processing_date)
-                    : $r->next_processing_date->copy();
-
-                return $effectiveDate->between($nextMonthStart, $nextMonthEnd)
-                    || ($effectiveDate->lt($nextMonthStart)
-                        && ($r->end_date === null || $r->end_date->gte($nextMonthEnd)));
-            });
+            ->filter(fn (FinancialRecurrence $r): bool => $this->recurrenceAppliesToMonth($r, $nextMonthStart, $nextMonthEnd));
 
         if (! $includeInvestments) {
             $recurrencesNext = $recurrencesNext->filter(function ($r) {
@@ -291,15 +283,7 @@ class FinanceDashboardService
         $openInvoicesAfterNext = $this->getOpenInvoicesTotalForPeriod($afterNextMonthStart, $afterNextMonthEnd, $includeInvestments);
 
         $recurrencesAfterNext = $this->getActiveRecurrences()
-            ->filter(function ($r) use ($afterNextMonthStart, $afterNextMonthEnd) {
-                $effectiveDate = $r->financial_credit_card_id && $r->financialCreditCard
-                    ? $r->financialCreditCard->resolveInvoiceDueDate($r->next_processing_date)
-                    : $r->next_processing_date->copy();
-
-                return $effectiveDate->between($afterNextMonthStart, $afterNextMonthEnd)
-                    || ($effectiveDate->lt($afterNextMonthStart)
-                        && ($r->end_date === null || $r->end_date->gte($afterNextMonthEnd)));
-            });
+            ->filter(fn (FinancialRecurrence $r): bool => $this->recurrenceAppliesToMonth($r, $afterNextMonthStart, $afterNextMonthEnd));
 
         if (! $includeInvestments) {
             $recurrencesAfterNext = $recurrencesAfterNext->filter(function ($r) {
@@ -326,6 +310,40 @@ class FinanceDashboardService
             'nextMonth' => $projectionNextMonth,
             'afterNextMonth' => $projectionAfterNextMonth,
         ];
+    }
+
+    private function recurrenceAppliesToMonth(FinancialRecurrence $recurrence, Carbon $monthStart, Carbon $monthEnd): bool
+    {
+        $candidate = $recurrence->next_processing_date->copy();
+        $maxIterations = 24;
+
+        for ($i = 0; $i < $maxIterations; $i++) {
+            if ($recurrence->end_date !== null && $candidate->gt($recurrence->end_date)) {
+                return false;
+            }
+
+            $effectiveDate = $recurrence->financial_credit_card_id && $recurrence->financialCreditCard
+                ? $recurrence->financialCreditCard->resolveInvoiceDueDate($candidate)
+                : $candidate->copy();
+
+            if ($effectiveDate->between($monthStart, $monthEnd)) {
+                return true;
+            }
+
+            if ($effectiveDate->gt($monthEnd)) {
+                return false;
+            }
+
+            if ($recurrence->frequency === 'monthly') {
+                $candidate->addMonthNoOverflow();
+            } elseif ($recurrence->frequency === 'yearly') {
+                $candidate->addYearNoOverflow();
+            } else {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private function getOpenInvoicesTotalForPeriod(?Carbon $start = null, ?Carbon $end = null, bool $includeInvestments = false): float

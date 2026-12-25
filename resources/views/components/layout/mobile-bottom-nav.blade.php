@@ -16,7 +16,7 @@
 
     <div
         class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
-        style="bottom: calc(4.5rem + max(0.5rem, env(safe-area-inset-bottom, 0px)));"
+        style="bottom: calc(4.25rem + max(0.25rem, calc(env(safe-area-inset-bottom, 0px) * 0.45)));"
         role="dialog"
         aria-label="Criar novo"
         x-show="sheet === 'create'"
@@ -74,7 +74,7 @@
 
     <div
         class="fixed inset-x-2 z-40 max-h-96 overflow-y-auto rounded-xl border border-neutral-300 bg-white p-3 shadow-lg lg:hidden"
-        style="bottom: calc(4.5rem + max(0.5rem, env(safe-area-inset-bottom, 0px)));"
+        style="bottom: calc(4.25rem + max(0.25rem, calc(env(safe-area-inset-bottom, 0px) * 0.45)));"
         role="dialog"
         aria-label="Mais módulos"
         x-show="sheet === 'more'"
@@ -135,10 +135,10 @@
 
     <nav
         class="fixed inset-x-0 bottom-0 z-30 border-t border-neutral-200 bg-white shadow-sm lg:hidden"
-        style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)); padding-left: max(0.5rem, env(safe-area-inset-left, 0px)); padding-right: max(0.5rem, env(safe-area-inset-right, 0px));"
+        style="padding-bottom: max(0.25rem, calc(env(safe-area-inset-bottom, 0px) * 0.45)); padding-left: max(1.25rem, env(safe-area-inset-left, 0px)); padding-right: max(1.25rem, env(safe-area-inset-right, 0px));"
         aria-label="Navegação inferior mobile"
     >
-        <div class="grid h-16 grid-cols-5 items-stretch">
+        <div class="grid h-14 grid-cols-5 items-stretch">
             @php $isDashboard = request()->routeIs('dashboard'); @endphp
             <a
                 href="{{ route('dashboard') }}"
@@ -172,7 +172,7 @@
                 :aria-expanded="(sheet === 'create').toString()"
                 @click="sheet = sheet === 'create' ? null : 'create'"
             >
-                <span class="-mt-3 inline-flex size-11 items-center justify-center rounded-xl border-2 border-white dark:border-neutral-200 bg-accent text-neutral-950 shadow-md transition-colors motion-duration-quick">
+                <span class="-mt-2 inline-flex size-11 items-center justify-center rounded-xl border-2 border-white dark:border-neutral-200 bg-accent text-neutral-950 shadow-md transition-colors motion-duration-quick">
                     <x-heroicon-o-plus class="size-6 stroke-2 transition-transform motion-duration-fast motion-ease-smooth-out" x-bind:class="{ 'rotate-45': sheet === 'create' }" />
                 </span>
             </button>

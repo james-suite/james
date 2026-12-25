@@ -1,11 +1,11 @@
 <x-layouts.financial>
     <form action="{{ route('financial.transactions.store') }}" method="POST" id="transaction-form" enctype="multipart/form-data" x-data="{
         mode: {{ Js::from(old('mode', 'single')) }},
-        type: {{ Js::from(old('type', 'expense')) }},
-        targetType: {{ Js::from(old('targetType', 'account')) }},
-        amount: {{ Js::from(old('amount')) }},
+        type: {{ Js::from(old('type', $prefill['type'] ?? 'expense')) }},
+        targetType: {{ Js::from(old('targetType', $prefill['targetType'] ?? 'account')) }},
+        amount: {{ Js::from(old('amount', $prefill['amount'] ?? null)) }},
         date: {{ Js::from(old('date', \Carbon\Carbon::today()->format('Y-m-d'))) }},
-        items: {{ Js::from(array_values(old('items', []))) }},
+        items: {{ Js::from(array_values(old('items', $prefill['items'] ?? []))) }},
         itemKey: 0,
         init() {
             this.items = this.items.map((item) => this.withItemKey(item));

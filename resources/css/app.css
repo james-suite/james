@@ -461,8 +461,6 @@
         pointer-events: none;
         opacity: 0;
         background: linear-gradient(90deg, transparent, rgb(255 255 255 / 88%));
-        -webkit-backdrop-filter: blur(6px);
-        backdrop-filter: blur(6px);
         -webkit-mask-image: linear-gradient(90deg, transparent, #000);
         mask-image: linear-gradient(90deg, transparent, #000);
         transition: opacity var(--duration-quick) var(--ease-smooth-out);
@@ -607,8 +605,9 @@
         --color-accent-ink: #f58216;
         --color-brand-50: #412e1d;
         --color-brand-100: #523923;
+        --color-brand-200: #67462a;
         --color-brand-700: #f58216;
-        --color-brand-800: #f58216;
+        --color-brand-800: #f79b42;
 
         --color-neutral-50: #1f1f1e;
         --color-neutral-100: #2e2e2c;
@@ -624,29 +623,52 @@
 
         --color-green-50: #26392c;
         --color-green-100: #26392c;
+        --color-green-200: #304c39;
         --color-green-600: #4ade80;
-        --color-green-700: #4ade80;
+        --color-green-700: #6ee79c;
+        --color-green-800: #86efac;
+
+        --color-emerald-500: #4ade80;
+        --color-emerald-600: #4ade80;
+        --color-emerald-700: #6ee79c;
 
         --color-red-50: #3c2d2d;
         --color-red-100: #3c2d2d;
+        --color-red-200: #573838;
         --color-red-600: #f38b8b;
-        --color-red-700: #f38b8b;
+        --color-red-700: #f7a6a6;
+        --color-red-800: #fca5a5;
+
+        --color-rose-50: #3c2d31;
+        --color-rose-700: #fda4af;
 
         --color-amber-50: #3c3326;
         --color-amber-100: #3c3326;
+        --color-amber-200: #5a4a33;
         --color-amber-600: #f0b45a;
-        --color-amber-700: #f0b45a;
+        --color-amber-700: #f5c77e;
+        --color-amber-800: #f5c77e;
 
         --color-yellow-50: #3c3326;
         --color-yellow-100: #3c3326;
+        --color-yellow-200: #5a4a33;
         --color-yellow-600: #f0b45a;
-        --color-yellow-700: #f0b45a;
-        --color-yellow-800: #f0b45a;
+        --color-yellow-700: #f5c77e;
+        --color-yellow-800: #f5c77e;
+
+        --color-orange-50: #412e1d;
+        --color-orange-200: #67462a;
+        --color-orange-600: #f58216;
 
         --color-blue-50: #2c3439;
         --color-blue-100: #2c3439;
+        --color-blue-200: #394851;
         --color-blue-600: #7eb6d9;
-        --color-blue-700: #7eb6d9;
+        --color-blue-700: #99c8e6;
+
+        --color-purple-50: #322c3c;
+        --color-purple-600: #a78bfa;
+        --color-purple-700: #c4b5fd;
     }
 
     .dark * {
@@ -676,26 +698,28 @@
     transition: none !important;
 }
 
-.dark .bg-white {
-    background-color: var(--color-surface);
-}
-
-.dark .focus\:bg-white:focus {
-    background-color: var(--color-surface);
-}
-
-@media (width >= 40rem) {
-    .dark .sm\:bg-white {
+@layer utilities {
+    :where(.dark) .bg-white {
         background-color: var(--color-surface);
     }
-}
 
-.dark .peer:checked ~ .peer-checked\:bg-white {
-    background-color: var(--color-surface);
-}
+    :where(.dark) .focus\:bg-white:focus {
+        background-color: var(--color-surface);
+    }
 
-.dark .bg-neutral-900\/50 {
-    background-color: rgb(23 23 22 / 72%);
+    @media (width >= 40rem) {
+        :where(.dark) .sm\:bg-white {
+            background-color: var(--color-surface);
+        }
+    }
+
+    :where(.dark) .peer:checked ~ .peer-checked\:bg-white {
+        background-color: var(--color-surface);
+    }
+
+    :where(.dark) .bg-neutral-900\/50 {
+        background-color: rgb(23 23 22 / 72%);
+    }
 }
 
 .dark .t-toast::after {
@@ -735,4 +759,22 @@
 
 .dark .bg-shell-dots {
     background-image: radial-gradient(rgba(142, 142, 136, 0.22) 1px, transparent 1px);
+}
+
+.tag-chip {
+    background-color: color-mix(in srgb, var(--tag-color, #766e64) 12%, transparent);
+    color: color-mix(in srgb, var(--tag-color, #766e64) 84%, #1f1d1a);
+    border-color: color-mix(in srgb, var(--tag-color, #766e64) 30%, transparent);
+}
+
+.dark .tag-chip {
+    background-color: color-mix(in srgb, var(--tag-color, #8e8e88) 18%, transparent);
+    color: color-mix(in srgb, var(--tag-color, #8e8e88) 45%, #ecece8);
+    border-color: color-mix(in srgb, var(--tag-color, #8e8e88) 38%, transparent);
+}
+
+@media (width < 64rem) {
+    .pb-mobile-nav {
+        padding-bottom: calc(5rem + calc(env(safe-area-inset-bottom, 0px) * 0.45));
+    }
 }

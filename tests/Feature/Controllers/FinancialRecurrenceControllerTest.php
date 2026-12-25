@@ -177,3 +177,37 @@ it('can force delete recurrence', function () {
         'id' => $recurrence->id,
     ]);
 });
+
+it('calculates monthly and annual summary for active recurrences on index', function () {
+    FinancialRecurrence::factory()->create([
+        'type' => 'expense',
+        'frequency' => 'monthly',
+        'amount' => 100,
+        'is_active' => true,
+    ]);
+    FinancialRecurrence::factory()->create([
+        'type' => 'expense',
+        'frequency' => 'yearly',
+        'amount' => 1200,
+        'is_active' => true,
+    ]);
+    FinancialRecurrence::factory()->create([
+        'type' => 'expense',
+        'frequency' => 'monthly',
+        'amount' => 500,
+        'is_active' => false,
+    ]);
+    FinancialRecurrence::factory()->create([
+        'type' => 'income',
+        'frequency' => 'monthly',
+        'amount' => 3000,
+        'is_active' => true,
+    ]);
+
+    $this->get(route('financial.recurrences.index'))
+        ->assertSuccessful()
+        ->assertViewHas('summary', fn (array $summary): bool => $summary['activeCount'] === 3
+            && $summary['monthlyExpenses'] === 200.0
+            && $summary['annualExpenses'] === 2400.0
+            && $summary['monthlyIncome'] === 3000.0);
+});

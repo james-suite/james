@@ -224,7 +224,7 @@
     <!-- Modal -->
     <template x-teleport="body">
         <div x-show="open" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto" @keydown.escape.window="if (open) closeModal()">
-            <div class="fixed inset-0 bg-neutral-900/50 backdrop-blur-sm transition-opacity" @click="closeModal()" x-show="open" x-transition.opacity></div>
+            <div class="fixed inset-0 bg-neutral-900/50 transition-opacity" @click="closeModal()" x-show="open" x-transition.opacity></div>
 
             <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
                 <div x-show="open"
