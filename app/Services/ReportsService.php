@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
 
 class ReportsService
 {
+    public function __construct(
+        private InvoiceCashFlowCalculator $invoiceCashFlowCalculator = new InvoiceCashFlowCalculator,
+    ) {}
+
     /**
      * @var array<string, Collection<int, FinancialCreditCardInvoice>>
      */
@@ -388,7 +392,7 @@ class ReportsService
 
         // Add invoice cash flows for the period (cash-basis: paid on paid_at, unpaid on due_date)
         if ($tagId === null) {
-            foreach ($this->buildInvoicePeriodFlows($startDate, $endDate, $accountIds) as $dateStr => $amount) {
+            foreach ($this->invoiceCashFlowCalculator->calculatePeriodFlows($this->getReportInvoices($accountIds), $startDate, $endDate) as $dateStr => $amount) {
                 if (isset($periods[$dateStr])) {
                     $periods[$dateStr]['expense'] += $amount;
                 }
@@ -668,25 +672,10 @@ class ReportsService
         }
 
         // Add invoice totals that settled (paid_at or due_date) before startDate
-        $invoiceBalance = 0.0;
-
-        foreach ($this->getReportInvoices($accountIds) as $invoice) {
-            $invoiceTotal = (float) $invoice->total();
-            if ($invoiceTotal <= 0) {
-                continue;
-            }
-
-            if ($invoice->paid_at !== null) {
-                if ($invoice->paid_at->lt($startDate)) {
-                    $invoiceBalance -= $invoiceTotal;
-                }
-            } else {
-                $remaining = $invoiceTotal - (float) $invoice->amount_paid;
-                if ($remaining > 0 && $invoice->due_date->lt($startDate)) {
-                    $invoiceBalance -= $remaining;
-                }
-            }
-        }
+        $invoiceBalance = $this->invoiceCashFlowCalculator->calculateInitialBalance(
+            $this->getReportInvoices($accountIds),
+            $startDate,
+        );
 
         return $nonCcBalance + $invoiceBalance;
     }
@@ -724,42 +713,6 @@ class ReportsService
             $query->whereHas('tags', fn (Builder $tagQuery) => $tagQuery->whereKey($tagId))
                 ->orWhereHas('items.tags', fn (Builder $tagQuery) => $tagQuery->whereKey($tagId));
         });
-    }
-
-    /**
-     * Returns invoice cash flows (date => expense amount) for invoices settling within [$startDate, $endDate].
-     * Fully paid: total on paid_at. Unpaid/partial: remaining on due_date (partial payment_transaction already captured).
-     *
-     * @return array<string, float>
-     */
-    private function buildInvoicePeriodFlows(Carbon $startDate, Carbon $endDate, ?array $accountIds = null): array
-    {
-        $flows = [];
-
-        foreach ($this->getReportInvoices($accountIds) as $invoice) {
-            $invoiceTotal = (float) $invoice->total();
-            if ($invoiceTotal <= 0) {
-                continue;
-            }
-
-            if ($invoice->paid_at !== null) {
-                // Fully paid: single outflow on paid_at
-                if ($invoice->paid_at->between($startDate, $endDate)) {
-                    $dateStr = $invoice->paid_at->format('Y-m-d');
-                    $flows[$dateStr] = ($flows[$dateStr] ?? 0) + $invoiceTotal;
-                }
-            } else {
-                // Unpaid or partial: remaining balance hits on due_date
-                // The partial payment_transaction (no invoice_id) is already captured in the main cashFlows query
-                $remaining = $invoiceTotal - (float) $invoice->amount_paid;
-                if ($remaining > 0 && $invoice->due_date->between($startDate, $endDate)) {
-                    $dateStr = $invoice->due_date->format('Y-m-d');
-                    $flows[$dateStr] = ($flows[$dateStr] ?? 0) + $remaining;
-                }
-            }
-        }
-
-        return $flows;
     }
 
     /**

@@ -26,7 +26,6 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SettlementController extends Controller
 {
@@ -303,7 +302,12 @@ class SettlementController extends Controller
                 $transaction = $this->createOrUpdateTransaction($settlement->financialTransaction, $validated, $settlement->contact);
                 $settlement->financial_transaction_id = $transaction->id;
             } elseif ($settlement->financial_transaction_id) {
+                $existingTransaction = $settlement->financialTransaction;
                 $settlement->financial_transaction_id = null;
+
+                if ($existingTransaction) {
+                    $existingTransaction->delete();
+                }
             }
 
             $settlement->save();
@@ -370,6 +374,7 @@ class SettlementController extends Controller
             $card = FinancialCreditCard::findOrFail($validated['financial_credit_card_id']);
             $invoice = FinancialCreditCardInvoice::resolveForDate($card, $date);
             $data['financial_credit_card_invoice_id'] = $invoice->id;
+            $data['status'] = TransactionStatus::Pending;
         } else {
             $data['financial_account_id'] = $validated['financial_account_id'];
         }
@@ -445,13 +450,17 @@ class SettlementController extends Controller
 
         abort_if($settlement->settlement_group_id !== null, 403, 'Este acerto faz parte de um grupo e não pode ser restaurado individualmente.');
 
-        $settlement->restore();
+        DB::transaction(function () use ($settlement): void {
+            $settlement->restore();
 
-        if ($settlement->financial_transaction_id) {
-            FinancialTransaction::withTrashed()
-                ->where('id', $settlement->financial_transaction_id)
-                ->restore();
-        }
+            if ($settlement->financial_transaction_id) {
+                $transaction = FinancialTransaction::withTrashed()->find($settlement->financial_transaction_id);
+
+                if ($transaction && $transaction->trashed()) {
+                    $transaction->restore();
+                }
+            }
+        });
 
         return redirect()->route('settlements.trashed')->with('success', 'Acerto restaurado com sucesso.');
     }
@@ -481,21 +490,5 @@ class SettlementController extends Controller
         $settlement->load(['contact', 'financialTransaction.account', 'financialTransaction.invoice.creditCard', 'media']);
 
         return view('settlements.show', compact('settlement'));
-    }
-
-    /**
-     * Serve the settlement's attachment.
-     */
-    public function attachment(Settlement $settlement, int $mediaId): BinaryFileResponse
-    {
-        $media = $settlement->getMedia('attachments')->where('id', $mediaId)->first();
-
-        if (! $media) {
-            abort(404);
-        }
-
-        return response()->file($media->getPath(), [
-            'Content-Disposition' => 'inline; filename="'.$media->file_name.'"',
-        ]);
     }
 }

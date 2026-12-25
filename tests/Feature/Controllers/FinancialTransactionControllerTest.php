@@ -14,6 +14,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Spatie\Activitylog\Enums\ActivityEvent;
 use Spatie\Activitylog\Models\Activity;
@@ -789,6 +790,196 @@ it('edits both sides of a transfer atomically', function () {
         ->and($income->amount)->toBe('650.00')
         ->and($income->description)->toBe('Transferência atualizada')
         ->and($expense->transfer_pair_id)->toBe($income->transfer_pair_id);
+});
+
+it('blocks direct updates on transfer transactions', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::TRANSFERENCIA_ID,
+        'name' => 'Transferência',
+        'is_protected' => true,
+    ]);
+
+    $accountFrom = FinancialAccount::factory()->create();
+    $accountTo = FinancialAccount::factory()->create();
+    [$expense, $income] = FinancialTransaction::createTransfer(
+        $accountFrom,
+        $accountTo,
+        500,
+        Carbon::parse('2026-08-17'),
+        'Transferência protegida',
+    );
+
+    $payload = [
+        'targetType' => 'account',
+        'financial_account_id' => $accountFrom->id,
+        'type' => 'expense',
+        'amount' => 999,
+        'description' => 'Tentativa de edição direta',
+        'date' => '2026-08-18',
+        'status' => TransactionStatus::Posted->value,
+    ];
+
+    $this->put(route('financial.transactions.update', $expense), $payload)->assertNotFound();
+    $this->put(route('financial.transactions.update', $income), $payload)->assertNotFound();
+
+    expect($expense->fresh())
+        ->amount->toBe('500.00')
+        ->description->toBe('Transferência protegida')
+        ->and($income->fresh())
+        ->amount->toBe('500.00')
+        ->description->toBe('Transferência protegida');
+});
+
+it('locks both transfer legs for update when updating a transfer', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::TRANSFERENCIA_ID,
+        'name' => 'Transferência',
+        'is_protected' => true,
+    ]);
+
+    $accountFrom = FinancialAccount::factory()->create();
+    $accountTo = FinancialAccount::factory()->create();
+    [$expense, $income] = FinancialTransaction::createTransfer(
+        $accountFrom,
+        $accountTo,
+        400,
+        Carbon::parse('2026-08-17'),
+        'Transferência com lock',
+    );
+
+    $executedQueries = [];
+    DB::listen(function ($query) use (&$executedQueries): void {
+        $executedQueries[] = strtolower($query->sql);
+    });
+
+    $this->put(route('financial.transactions.transfer.update', $income), [
+        'from_account_id' => $accountFrom->id,
+        'to_account_id' => $accountTo->id,
+        'amount' => 450,
+        'date' => '2026-08-18',
+        'description' => 'Transferência bloqueada',
+    ])->assertRedirect(route('financial.transactions.show', $income));
+
+    $pairLockQuery = collect($executedQueries)->first(fn (string $sql): bool => str_contains($sql, 'transfer_pair_id')
+        && str_contains($sql, 'order by')
+        && str_contains($sql, 'for update'));
+
+    expect($pairLockQuery)->not->toBeNull()
+        ->and($expense->fresh()->amount)->toBe('450.00')
+        ->and($income->fresh()->amount)->toBe('450.00');
+});
+
+it('tracks and updates the linked transfer fee explicitly instead of matching by description', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::TRANSFERENCIA_ID,
+        'name' => 'Transferência',
+        'is_protected' => true,
+    ]);
+    $initialFeeTag = FinancialTag::factory()->create();
+    $updatedFeeTag = FinancialTag::factory()->create();
+
+    $accountFrom = FinancialAccount::factory()->create();
+    $accountTo = FinancialAccount::factory()->create();
+    [$expense, $income, $fee] = FinancialTransaction::createTransfer(
+        $accountFrom,
+        $accountTo,
+        500,
+        Carbon::parse('2026-08-17'),
+        'Transferência original',
+        10,
+        $initialFeeTag->id,
+    );
+
+    expect($expense->fresh()->transfer_fee_transaction_id)->toBe($fee->id);
+
+    // Manually change the linked fee description and create an unrelated transaction
+    // whose description matches the old string-matching convention.
+    $fee->update(['description' => 'Taxa renomeada manualmente']);
+
+    $unrelatedTransaction = FinancialTransaction::factory()->create([
+        'financial_account_id' => $accountFrom->id,
+        'type' => 'expense',
+        'amount' => 99.90,
+        'description' => 'Taxa/imposto — Transferência original',
+        'date' => '2026-08-17',
+        'status' => TransactionStatus::Posted,
+    ]);
+
+    $this->get(route('financial.transactions.transfer.edit', $expense))
+        ->assertSuccessful()
+        ->assertViewHas('fee', fn (?FinancialTransaction $viewFee): bool => $viewFee?->id === $fee->id);
+
+    $this->put(route('financial.transactions.transfer.update', $expense), [
+        'from_account_id' => $accountFrom->id,
+        'to_account_id' => $accountTo->id,
+        'amount' => 550,
+        'date' => '2026-08-18',
+        'description' => 'Transferência renomeada',
+        'fee_amount' => 15.50,
+        'fee_tag_id' => $updatedFeeTag->id,
+    ])->assertRedirect(route('financial.transactions.show', $expense));
+
+    expect($fee->fresh())
+        ->amount->toBe('15.50')
+        ->description->toBe('Taxa/imposto — Transferência renomeada')
+        ->and($fee->tags()->whereKey($updatedFeeTag->id)->exists())->toBeTrue()
+        ->and($expense->fresh()->transfer_fee_transaction_id)->toBe($fee->id)
+        ->and($unrelatedTransaction->fresh())
+        ->amount->toBe('99.90')
+        ->description->toBe('Taxa/imposto — Transferência original')
+        ->and($unrelatedTransaction->fresh()->deleted_at)->toBeNull();
+});
+
+it('links a newly added transfer fee and clears the link when the fee is removed', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::TRANSFERENCIA_ID,
+        'name' => 'Transferência',
+        'is_protected' => true,
+    ]);
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::JUROS_ID,
+        'name' => 'Juros',
+    ]);
+
+    $accountFrom = FinancialAccount::factory()->create();
+    $accountTo = FinancialAccount::factory()->create();
+    [$expense] = FinancialTransaction::createTransfer(
+        $accountFrom,
+        $accountTo,
+        300,
+        Carbon::parse('2026-08-17'),
+        'Transferência sem taxa',
+    );
+
+    expect($expense->fresh()->transfer_fee_transaction_id)->toBeNull();
+
+    $this->put(route('financial.transactions.transfer.update', $expense), [
+        'from_account_id' => $accountFrom->id,
+        'to_account_id' => $accountTo->id,
+        'amount' => 300,
+        'date' => '2026-08-17',
+        'description' => 'Transferência agora com taxa',
+        'fee_amount' => 7.25,
+    ])->assertRedirect(route('financial.transactions.show', $expense));
+
+    $expense->refresh();
+    $fee = $expense->transferFee;
+
+    expect($fee)->not->toBeNull()
+        ->and($fee->amount)->toBe('7.25')
+        ->and($expense->transfer_fee_transaction_id)->toBe($fee->id);
+
+    $this->put(route('financial.transactions.transfer.update', $expense), [
+        'from_account_id' => $accountFrom->id,
+        'to_account_id' => $accountTo->id,
+        'amount' => 300,
+        'date' => '2026-08-17',
+        'description' => 'Transferência sem taxa novamente',
+        'fee_amount' => null,
+    ])->assertRedirect(route('financial.transactions.show', $expense));
+
+    $this->assertSoftDeleted($fee);
+    expect($expense->fresh()->transfer_fee_transaction_id)->toBeNull();
 });
 
 it('uses the selected fee tag when storing a transfer', function () {

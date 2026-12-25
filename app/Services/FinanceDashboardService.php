@@ -15,6 +15,10 @@ use Illuminate\Support\Collection;
 
 class FinanceDashboardService
 {
+    public function __construct(
+        private InvoiceCashFlowCalculator $invoiceCashFlowCalculator = new InvoiceCashFlowCalculator,
+    ) {}
+
     private ?Collection $accountsCache = null;
 
     private ?Collection $activeRecurrencesCache = null;
@@ -581,7 +585,10 @@ class FinanceDashboardService
             ->value('balance') ?? 0;
 
         // Add invoice cash flows that settled before startDate
-        $initialBalance += $this->getInvoiceInitialBalance($startDate, $includeInvestments);
+        $initialBalance += $this->invoiceCashFlowCalculator->calculateInitialBalance(
+            $this->getInvoices($includeInvestments),
+            $startDate,
+        );
 
         $flowsQuery = FinancialTransaction::posted()
             ->whereNull('financial_credit_card_invoice_id')
@@ -612,7 +619,7 @@ class FinanceDashboardService
         })->toArray();
 
         // Add invoice cash flows for the historical period
-        foreach ($this->getInvoicePeriodFlows($startDate, $today, $includeInvestments) as $dateStr => $amount) {
+        foreach ($this->invoiceCashFlowCalculator->calculatePeriodFlows($this->getInvoices($includeInvestments), $startDate, $today) as $dateStr => $amount) {
             if (! isset($flowsByDate[$dateStr])) {
                 $flowsByDate[$dateStr] = ['net_flow' => 0, 'income' => 0, 'expense' => 0];
             }
@@ -702,72 +709,5 @@ class FinanceDashboardService
         } else {
             $query->withoutTransfers();
         }
-    }
-
-    /**
-     * Returns the net invoice cash flow (as negative, i.e. expense) that settled before $startDate.
-     * Used to build the initial balance for the chart.
-     */
-    private function getInvoiceInitialBalance(Carbon $startDate, bool $includeInvestments): float
-    {
-        $total = 0.0;
-
-        foreach ($this->getInvoices($includeInvestments) as $invoice) {
-            $invoiceTotal = (float) $invoice->total();
-
-            if ($invoiceTotal <= 0) {
-                continue;
-            }
-
-            if ($invoice->paid_at !== null) {
-                // Fully paid: cash out on paid_at
-                if ($invoice->paid_at->lt($startDate)) {
-                    $total -= $invoiceTotal;
-                }
-            } else {
-                // Unpaid or partial: cash out (remaining) on due_date
-                $remaining = $invoiceTotal - (float) $invoice->amount_paid;
-                if ($remaining > 0 && $invoice->due_date->lt($startDate)) {
-                    $total -= $remaining;
-                }
-            }
-        }
-
-        return $total;
-    }
-
-    /**
-     * Returns invoice cash flows (date => amount) for invoices that settle within [$startDate, $endDate].
-     * Amount is positive (expense to be subtracted from balance).
-     */
-    private function getInvoicePeriodFlows(Carbon $startDate, Carbon $endDate, bool $includeInvestments): array
-    {
-        $flows = [];
-
-        foreach ($this->getInvoices($includeInvestments) as $invoice) {
-            $invoiceTotal = (float) $invoice->total();
-
-            if ($invoiceTotal <= 0) {
-                continue;
-            }
-
-            if ($invoice->paid_at !== null) {
-                // Fully paid: single outflow on paid_at
-                if ($invoice->paid_at->between($startDate, $endDate)) {
-                    $dateStr = $invoice->paid_at->format('Y-m-d');
-                    $flows[$dateStr] = ($flows[$dateStr] ?? 0) + $invoiceTotal;
-                }
-            } else {
-                // Unpaid or partial: remaining balance hits on due_date
-                // The partial payment itself is already captured as a payment_transaction (no invoice_id)
-                $remaining = $invoiceTotal - (float) $invoice->amount_paid;
-                if ($remaining > 0 && $invoice->due_date->between($startDate, $endDate)) {
-                    $dateStr = $invoice->due_date->format('Y-m-d');
-                    $flows[$dateStr] = ($flows[$dateStr] ?? 0) + $remaining;
-                }
-            }
-        }
-
-        return $flows;
     }
 }

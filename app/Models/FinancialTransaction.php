@@ -37,6 +37,7 @@ class FinancialTransaction extends Model implements HasMedia
         'nfce_issuer_document',
         'nfce_source_url',
         'transfer_pair_id',
+        'transfer_fee_transaction_id',
         'installment_current',
         'installment_total',
         'financial_recurrence_id',
@@ -167,6 +168,14 @@ class FinancialTransaction extends Model implements HasMedia
             'financial_taggable_id',
             'financial_tag_id'
         )->withPivot('is_primary');
+    }
+
+    /**
+     * Get the fee transaction associated with this transfer.
+     */
+    public function transferFee(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'transfer_fee_transaction_id');
     }
 
     /**
@@ -370,7 +379,7 @@ class FinancialTransaction extends Model implements HasMedia
                 'status' => $status,
             ]);
 
-            $expense->update(['transfer_pair_id' => $expense->id]);
+            $expenseUpdates = ['transfer_pair_id' => $expense->id];
 
             $income = static::create([
                 'financial_account_id' => $to->id,
@@ -401,8 +410,11 @@ class FinancialTransaction extends Model implements HasMedia
                     $fee->tags()->attach($feeTagId, ['is_primary' => true]);
                 }
 
+                $expenseUpdates['transfer_fee_transaction_id'] = $fee->id;
                 $transactions[] = $fee;
             }
+
+            $expense->update($expenseUpdates);
 
             return $transactions;
         });

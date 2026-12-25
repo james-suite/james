@@ -16,8 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SettlementGroupController extends Controller
 {
@@ -173,15 +171,6 @@ class SettlementGroupController extends Controller
         }
 
         return redirect()->route('settlements.groups.trashed')->with('success', 'Divisão de conta restaurada com sucesso.');
-    }
-
-    public function attachment(SettlementGroup $settlementGroup, Media $media, ?string $filename = null): BinaryFileResponse
-    {
-        abort_if($media->model_type !== SettlementGroup::class || $media->model_id !== $settlementGroup->id, 404);
-
-        return response()->file($media->getPath(), [
-            'Content-Disposition' => 'inline; filename="'.$media->file_name.'"',
-        ]);
     }
 
     public function forceDelete(int $id): RedirectResponse

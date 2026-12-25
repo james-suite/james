@@ -8,6 +8,7 @@ use App\Models\FinancialCreditCardInvoice;
 use App\Models\FinancialTag;
 use App\Models\FinancialTransaction;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
@@ -130,4 +131,29 @@ it('logs both transactions when a transfer pair is deleted', function () {
         ->where('event', 'deleted')
         ->whereIn('subject_id', [$from->id, $to->id])
         ->count())->toBe(2);
+});
+
+it('links the fee transaction explicitly on the transfer expense leg', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::TRANSFERENCIA_ID,
+        'name' => 'Transferência',
+    ]);
+    $feeTag = FinancialTag::factory()->create();
+    $from = FinancialAccount::factory()->create();
+    $to = FinancialAccount::factory()->create();
+
+    [$expense, $income, $fee] = FinancialTransaction::createTransfer(
+        $from,
+        $to,
+        250,
+        Carbon::parse('2026-08-17'),
+        'TED',
+        12.50,
+        $feeTag->id,
+    );
+
+    expect($expense->fresh()->transfer_fee_transaction_id)->toBe($fee->id)
+        ->and($expense->fresh()->transferFee?->id)->toBe($fee->id)
+        ->and($income->fresh()->transfer_fee_transaction_id)->toBeNull()
+        ->and($fee->fresh()->transfer_pair_id)->toBeNull();
 });

@@ -29,7 +29,6 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class FinancialTransactionController extends Controller
 {
@@ -369,32 +368,25 @@ class FinancialTransactionController extends Controller
 
     public function updateTransfer(UpdateFinancialTransferRequest $request, FinancialTransaction $transaction): RedirectResponse
     {
+        abort_unless($transaction->transfer_pair_id, 404);
+
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $transaction): void {
-            $lockedTransaction = FinancialTransaction::query()->lockForUpdate()->findOrFail($transaction->id);
-            [$expense, $income] = $this->transferEntries($lockedTransaction);
-            $fee = $this->findTransferFee($expense);
+            [$expense, $income] = $this->transferEntries($transaction, lockForUpdate: true);
+            $fee = $this->findTransferFee($expense, lockForUpdate: true);
             $date = Carbon::parse($validated['date']);
             $status = $validated['status'] ?? $expense->status?->value;
             $description = $validated['description'];
 
-            $expense->update([
+            $expenseData = [
                 'financial_account_id' => $validated['from_account_id'],
                 'type' => 'expense',
                 'amount' => $validated['amount'],
                 'description' => $description,
                 'date' => $date,
                 'status' => $status,
-            ]);
-            $income->update([
-                'financial_account_id' => $validated['to_account_id'],
-                'type' => 'income',
-                'amount' => $validated['amount'],
-                'description' => $description,
-                'date' => $date,
-                'status' => $status,
-            ]);
+            ];
 
             if (! empty($validated['fee_amount'])) {
                 $fee ??= new FinancialTransaction;
@@ -409,9 +401,24 @@ class FinancialTransactionController extends Controller
                 $fee->save();
                 $feeTagId = $validated['fee_tag_id'] ?? FinancialTag::JUROS_ID;
                 $fee->tags()->sync([$feeTagId => ['is_primary' => true]]);
+
+                $expenseData['transfer_fee_transaction_id'] = $fee->id;
             } elseif ($fee) {
+                $expenseData['transfer_fee_transaction_id'] = null;
                 $fee->delete();
+            } elseif ($expense->transfer_fee_transaction_id !== null) {
+                $expenseData['transfer_fee_transaction_id'] = null;
             }
+
+            $expense->update($expenseData);
+            $income->update([
+                'financial_account_id' => $validated['to_account_id'],
+                'type' => 'income',
+                'amount' => $validated['amount'],
+                'description' => $description,
+                'date' => $date,
+                'status' => $status,
+            ]);
         });
 
         return redirect()->route('financial.transactions.show', $transaction)
@@ -420,6 +427,8 @@ class FinancialTransactionController extends Controller
 
     public function update(UpdateFinancialTransactionRequest $request, FinancialTransaction $transaction): RedirectResponse
     {
+        abort_if($transaction->transfer_pair_id, 404, 'Transferências devem ser editadas pelo formulário de transferência.');
+
         $validated = $request->validated();
         DB::transaction(function () use ($request, $transaction, $validated): void {
             if (! empty($validated['financial_credit_card_id'])) {
@@ -515,29 +524,42 @@ class FinancialTransactionController extends Controller
     /**
      * @return array{0: FinancialTransaction, 1: FinancialTransaction}
      */
-    private function transferEntries(FinancialTransaction $transaction): array
+    private function transferEntries(FinancialTransaction $transaction, bool $lockForUpdate = false): array
     {
         abort_unless($transaction->transfer_pair_id, 404);
 
-        $pair = FinancialTransaction::query()
+        $query = FinancialTransaction::query()
             ->where('transfer_pair_id', $transaction->transfer_pair_id)
-            ->where('id', '!=', $transaction->id)
-            ->firstOrFail();
+            ->orderBy('id');
 
-        return $transaction->type === 'expense'
-            ? [$transaction, $pair]
-            : [$pair, $transaction];
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $entries = $query->get();
+
+        $expense = $entries->firstWhere('type', 'expense');
+        $income = $entries->firstWhere('type', 'income');
+
+        abort_unless($entries->contains('id', $transaction->id) && $expense && $income, 404);
+
+        return [$expense, $income];
     }
 
-    private function findTransferFee(FinancialTransaction $expense): ?FinancialTransaction
+    private function findTransferFee(FinancialTransaction $expense, bool $lockForUpdate = false): ?FinancialTransaction
     {
-        return FinancialTransaction::query()
-            ->where('financial_account_id', $expense->financial_account_id)
-            ->where('type', 'expense')
-            ->whereDate('date', $expense->date)
-            ->where('description', 'Taxa/imposto — '.$expense->description)
-            ->whereNull('transfer_pair_id')
-            ->first();
+        if (! $expense->transfer_fee_transaction_id) {
+            return null;
+        }
+
+        $query = FinancialTransaction::query()
+            ->whereKey($expense->transfer_fee_transaction_id);
+
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        return $query->first();
     }
 
     /**
@@ -640,18 +662,5 @@ class FinancialTransactionController extends Controller
             ->log(AuditAction::ForceDeleted->value);
 
         $item->disableLogging()->delete();
-    }
-
-    public function attachment(FinancialTransaction $transaction, int $mediaId): BinaryFileResponse
-    {
-        $media = $transaction->getMedia('attachments')->where('id', $mediaId)->first();
-
-        if (! $media) {
-            abort(404);
-        }
-
-        return response()->file($media->getPath(), [
-            'Content-Disposition' => 'inline; filename="'.$media->file_name.'"',
-        ]);
     }
 }

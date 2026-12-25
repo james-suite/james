@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PayFinancialCreditCardInvoiceRequest;
+use App\Http\Requests\UpdateFinancialCreditCardInvoiceRequest;
 use App\Models\FinancialCreditCard;
 use App\Models\FinancialCreditCardInvoice;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -51,20 +51,16 @@ class FinancialCreditCardInvoiceController extends Controller
     /**
      * Update the invoice dates.
      */
-    public function update(Request $request, FinancialCreditCard $card, FinancialCreditCardInvoice $invoice): RedirectResponse
+    public function update(UpdateFinancialCreditCardInvoiceRequest $request, FinancialCreditCard $card, FinancialCreditCardInvoice $invoice): RedirectResponse
     {
         abort_unless($invoice->financial_credit_card_id === $card->id, 404);
 
-        $validated = $request->validate([
-            'closing_date' => ['required', 'date'],
-            'due_date' => ['required', 'date'],
-            'notes' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $invoice->update([
             'closing_date' => $validated['closing_date'],
             'due_date' => $validated['due_date'],
-            'notes' => $validated['notes'],
+            'notes' => $validated['notes'] ?? null,
         ]);
 
         return redirect()

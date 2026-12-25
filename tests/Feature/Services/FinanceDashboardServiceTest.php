@@ -303,3 +303,80 @@ it('includes pending income transactions in getJamesRadar and getNetWorthChartDa
 
     Carbon::setTestNow();
 });
+
+it('applies paid and partially paid invoice cash flows in getNetWorthChartData', function () {
+    Carbon::setTestNow('2026-08-15');
+
+    $account = FinancialAccount::factory()->create(['type' => FinancialAccountType::Checking]);
+    $card = FinancialCreditCard::factory()->create(['financial_account_id' => $account->id]);
+
+    FinancialTransaction::factory()->posted()->create([
+        'financial_account_id' => $account->id,
+        'type' => 'income',
+        'amount' => 2000,
+        'date' => '2026-07-01',
+    ]);
+
+    // Paid before the 1m window (startDate = 2026-07-16): subtracts 300 from initial balance
+    $settledBefore = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-06-01',
+        'closing_date' => '2026-06-25',
+        'due_date' => '2026-07-05',
+        'paid_at' => '2026-07-05',
+        'amount_paid' => 300,
+    ]);
+    FinancialTransaction::factory()->posted()->create([
+        'financial_credit_card_invoice_id' => $settledBefore->id,
+        'type' => 'expense',
+        'amount' => 300,
+        'date' => '2026-06-10',
+    ]);
+
+    // Paid inside the historical window on 2026-08-05: subtracts 400 on 2026-08-05
+    $paidInPeriod = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-07-01',
+        'closing_date' => '2026-07-25',
+        'due_date' => '2026-08-05',
+        'paid_at' => '2026-08-05',
+        'amount_paid' => 400,
+    ]);
+    FinancialTransaction::factory()->posted()->create([
+        'financial_credit_card_invoice_id' => $paidInPeriod->id,
+        'type' => 'expense',
+        'amount' => 400,
+        'date' => '2026-07-10',
+    ]);
+
+    // Partially paid invoice due on 2026-08-10 (total 250, already paid 100): remaining 150 hits on 2026-08-10
+    $partialInPeriod = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-08-01',
+        'closing_date' => '2026-08-01',
+        'due_date' => '2026-08-10',
+        'paid_at' => null,
+        'amount_paid' => 100,
+    ]);
+    FinancialTransaction::factory()->create([
+        'financial_credit_card_invoice_id' => $partialInPeriod->id,
+        'type' => 'expense',
+        'amount' => 250,
+        'date' => '2026-07-28',
+        'status' => TransactionStatus::Pending,
+    ]);
+
+    $chartData = collect((new FinanceDashboardService)->getNetWorthChartData('1m'));
+
+    expect($chartData->firstWhere('date', '2026-07-16')['value'])->toEqual(1700.0)
+        ->and($chartData->firstWhere('date', '2026-08-05'))->toMatchArray([
+            'expense' => 400.0,
+            'value' => 1300.0,
+        ])
+        ->and($chartData->firstWhere('date', '2026-08-10'))->toMatchArray([
+            'expense' => 150.0,
+            'value' => 1150.0,
+        ]);
+
+    Carbon::setTestNow();
+});

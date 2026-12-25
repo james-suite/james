@@ -58,21 +58,104 @@ it('can update invoice notes and status', function () {
     $card = FinancialCreditCard::factory()->create();
     $invoice = FinancialCreditCardInvoice::factory()->create([
         'financial_credit_card_id' => $card->id,
+        'closing_date' => '2026-08-10',
+        'due_date' => '2026-08-20',
     ]);
 
     $data = [
-        'closing_date' => $invoice->closing_date->format('Y-m-d'),
-        'due_date' => $invoice->due_date->format('Y-m-d'),
+        'closing_date' => '2026-08-12',
+        'due_date' => '2026-08-22',
         'notes' => 'Fatura paga parcialmente',
     ];
 
     $this->put(route('financial.cards.invoices.update', [$card, $invoice]), $data)
         ->assertRedirect(route('financial.cards.invoices.show', [$card, $invoice]));
 
-    $this->assertDatabaseHas('financial_credit_card_invoices', [
-        'id' => $invoice->id,
-        'notes' => 'Fatura paga parcialmente',
+    $invoice->refresh();
+
+    expect($invoice->closing_date->toDateString())->toBe('2026-08-12')
+        ->and($invoice->due_date->toDateString())->toBe('2026-08-22')
+        ->and($invoice->notes)->toBe('Fatura paga parcialmente');
+});
+
+it('allows updating invoice when due_date equals closing_date', function () {
+    $card = FinancialCreditCard::factory()->create();
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'closing_date' => '2026-08-10',
+        'due_date' => '2026-08-20',
     ]);
+
+    $this->put(route('financial.cards.invoices.update', [$card, $invoice]), [
+        'closing_date' => '2026-08-15',
+        'due_date' => '2026-08-15',
+        'notes' => null,
+    ])
+        ->assertRedirect(route('financial.cards.invoices.show', [$card, $invoice]))
+        ->assertSessionHasNoErrors();
+
+    $invoice->refresh();
+
+    expect($invoice->closing_date->toDateString())->toBe('2026-08-15')
+        ->and($invoice->due_date->toDateString())->toBe('2026-08-15');
+});
+
+it('rejects updating invoice when due_date is before closing_date', function () {
+    $card = FinancialCreditCard::factory()->create();
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'closing_date' => '2026-08-10',
+        'due_date' => '2026-08-20',
+        'notes' => 'Original',
+    ]);
+
+    $this->put(route('financial.cards.invoices.update', [$card, $invoice]), [
+        'closing_date' => '2026-08-20',
+        'due_date' => '2026-08-19',
+        'notes' => 'Inválido',
+    ])
+        ->assertSessionHasErrors([
+            'due_date' => 'A data de vencimento deve ser igual ou posterior à data de fechamento.',
+        ]);
+
+    $invoice->refresh();
+
+    expect($invoice->closing_date->toDateString())->toBe('2026-08-10')
+        ->and($invoice->due_date->toDateString())->toBe('2026-08-20')
+        ->and($invoice->notes)->toBe('Original');
+});
+
+it('validates required and valid date fields when updating an invoice', function (array $payload, string $errorField) {
+    $card = FinancialCreditCard::factory()->create();
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'closing_date' => '2026-08-10',
+        'due_date' => '2026-08-20',
+    ]);
+
+    $this->put(route('financial.cards.invoices.update', [$card, $invoice]), $payload)
+        ->assertSessionHasErrors([$errorField]);
+})->with([
+    'missing closing_date' => [['due_date' => '2026-08-20'], 'closing_date'],
+    'missing due_date' => [['closing_date' => '2026-08-10'], 'due_date'],
+    'invalid closing_date' => [['closing_date' => 'not-a-date', 'due_date' => '2026-08-20'], 'closing_date'],
+    'invalid due_date' => [['closing_date' => '2026-08-10', 'due_date' => 'not-a-date'], 'due_date'],
+]);
+
+it('returns 404 when updating an invoice from another card', function () {
+    $card = FinancialCreditCard::factory()->create();
+    $otherCard = FinancialCreditCard::factory()->create();
+    $invoice = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $otherCard->id,
+        'closing_date' => '2026-08-10',
+        'due_date' => '2026-08-20',
+    ]);
+
+    $this->put(route('financial.cards.invoices.update', [$card, $invoice]), [
+        'closing_date' => '2026-08-12',
+        'due_date' => '2026-08-22',
+        'notes' => 'Outro cartão',
+    ])->assertNotFound();
 });
 
 it('can pay invoice', function () {

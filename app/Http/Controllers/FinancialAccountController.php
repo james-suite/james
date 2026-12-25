@@ -49,32 +49,16 @@ class FinancialAccountController extends Controller
      */
     public function banks(Request $request): JsonResponse
     {
-        $banks = Cache::remember('brasilapi.banks.v1', now()->addDay(), function (): array {
-            try {
-                $response = Http::timeout(5)
-                    ->connectTimeout(3)
-                    ->acceptJson()
-                    ->get('https://brasilapi.com.br/api/banks/v1');
+        $cacheKey = 'brasilapi.banks.v1';
+        $banks = Cache::get($cacheKey);
 
-                if (! $response->successful()) {
-                    return [];
-                }
+        if (! is_array($banks) || $banks === []) {
+            $banks = $this->fetchBrasilApiBanks();
 
-                return collect($response->json())
-                    ->filter(fn ($bank): bool => is_array($bank) && filled($bank['name'] ?? null))
-                    ->map(fn (array $bank): array => [
-                        'code' => isset($bank['code']) ? (string) $bank['code'] : null,
-                        'name' => trim((string) $bank['name']),
-                        'full_name' => trim((string) ($bank['fullName'] ?? $bank['name'])),
-                    ])
-                    ->unique('name')
-                    ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
-                    ->values()
-                    ->all();
-            } catch (Throwable) {
-                return [];
+            if ($banks !== []) {
+                Cache::put($cacheKey, $banks, now()->addDay());
             }
-        });
+        }
 
         $search = Str::lower(trim((string) $request->query('search', '')));
 
@@ -87,6 +71,45 @@ class FinancialAccountController extends Controller
         }
 
         return response()->json($banks);
+    }
+
+    /**
+     * Fetch and normalize Brazilian financial institutions from BrasilAPI.
+     *
+     * @return list<array{code: ?string, name: string, full_name: string}>
+     */
+    private function fetchBrasilApiBanks(): array
+    {
+        try {
+            $response = Http::timeout(5)
+                ->connectTimeout(3)
+                ->acceptJson()
+                ->get('https://brasilapi.com.br/api/banks/v1');
+
+            if (! $response->successful()) {
+                return [];
+            }
+
+            $payload = $response->json();
+
+            if (! is_array($payload)) {
+                return [];
+            }
+
+            return collect($payload)
+                ->filter(fn ($bank): bool => is_array($bank) && filled($bank['name'] ?? null))
+                ->map(fn (array $bank): array => [
+                    'code' => isset($bank['code']) ? (string) $bank['code'] : null,
+                    'name' => trim((string) $bank['name']),
+                    'full_name' => trim((string) ($bank['fullName'] ?? $bank['name'])),
+                ])
+                ->unique('name')
+                ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+                ->values()
+                ->all();
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /**

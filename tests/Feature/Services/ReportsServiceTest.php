@@ -194,3 +194,80 @@ it('reuses invoice totals while building report cash flows', function () {
 
     expect($aggregateQueryCount)->toBe(1);
 });
+
+it('applies invoice initial balance and period cash flows consistently in report evolution', function () {
+    $account = FinancialAccount::factory()->create();
+    $card = FinancialCreditCard::factory()->create(['financial_account_id' => $account->id]);
+
+    FinancialTransaction::factory()->posted()->create([
+        'financial_account_id' => $account->id,
+        'type' => 'income',
+        'amount' => 2000,
+        'date' => '2026-07-01',
+    ]);
+
+    // Paid before startDate (2026-08-01): reduces initial balance by 300 -> 1700
+    $settledBefore = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-06-01',
+        'closing_date' => '2026-06-25',
+        'due_date' => '2026-07-05',
+        'paid_at' => '2026-07-10',
+        'amount_paid' => 300,
+    ]);
+    FinancialTransaction::factory()->posted()->create([
+        'financial_credit_card_invoice_id' => $settledBefore->id,
+        'type' => 'expense',
+        'amount' => 300,
+        'date' => '2026-06-15',
+    ]);
+
+    // Paid in period on 2026-08-05: 400 expense on 2026-08-05
+    $paidInPeriod = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-07-01',
+        'closing_date' => '2026-07-25',
+        'due_date' => '2026-08-08',
+        'paid_at' => '2026-08-05',
+        'amount_paid' => 400,
+    ]);
+    FinancialTransaction::factory()->posted()->create([
+        'financial_credit_card_invoice_id' => $paidInPeriod->id,
+        'type' => 'expense',
+        'amount' => 400,
+        'date' => '2026-07-15',
+    ]);
+
+    // Partially paid in period, due 2026-08-20: remaining 150 expense on 2026-08-20
+    $partialInPeriod = FinancialCreditCardInvoice::factory()->create([
+        'financial_credit_card_id' => $card->id,
+        'reference_month' => '2026-08-01',
+        'closing_date' => '2026-08-10',
+        'due_date' => '2026-08-20',
+        'paid_at' => null,
+        'amount_paid' => 100,
+    ]);
+    FinancialTransaction::factory()->create([
+        'financial_credit_card_invoice_id' => $partialInPeriod->id,
+        'type' => 'expense',
+        'amount' => 250,
+        'date' => '2026-08-02',
+        'status' => TransactionStatus::Pending,
+    ]);
+
+    $evolution = collect((new ReportsService)->getAll(
+        Carbon::parse('2026-08-01'),
+        Carbon::parse('2026-08-31'),
+        [$account->id],
+    )['evolution']);
+
+    expect($evolution->firstWhere('date', '2026-08-01')['value'])->toEqual(1700.0)
+        ->and($evolution->firstWhere('date', '2026-08-05'))->toMatchArray([
+            'expense' => 400.0,
+            'value' => 1300.0,
+        ])
+        ->and($evolution->firstWhere('date', '2026-08-20'))->toMatchArray([
+            'expense' => 150.0,
+            'value' => 1150.0,
+        ]);
+});

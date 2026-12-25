@@ -42,13 +42,83 @@ it('returns filtered institutions from BrasilAPI and caches the catalog', functi
     Http::assertSentCount(1);
 });
 
-it('fails gracefully with an empty array when BrasilAPI is unavailable', function () {
+it('fails gracefully with an empty array and does not cache when BrasilAPI returns an error', function () {
     Http::preventStrayRequests();
     Http::fake([
-        'https://brasilapi.com.br/api/banks/v1' => Http::response([], 503),
+        'https://brasilapi.com.br/api/banks/v1' => Http::sequence()
+            ->push([], 503)
+            ->push([
+                ['code' => 260, 'name' => 'Nu Pagamentos S.A.', 'fullName' => 'Nu Pagamentos S.A. - Instituição de Pagamento'],
+            ], 200),
     ]);
 
     $this->getJson(route('financial.accounts.banks'))
         ->assertSuccessful()
         ->assertExactJson([]);
+
+    expect(Cache::has('brasilapi.banks.v1'))->toBeFalse();
+
+    $this->getJson(route('financial.accounts.banks'))
+        ->assertSuccessful()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.code', '260');
+
+    expect(Cache::has('brasilapi.banks.v1'))->toBeTrue();
+
+    // Subsequent request uses the cached valid catalog
+    $this->getJson(route('financial.accounts.banks'))
+        ->assertSuccessful()
+        ->assertJsonCount(1);
+
+    Http::assertSentCount(2);
+});
+
+it('does not cache an empty array when BrasilAPI throws a connection exception', function () {
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://brasilapi.com.br/api/banks/v1' => Http::sequence()
+            ->pushFailedConnection()
+            ->push([
+                ['code' => 341, 'name' => 'Itaú Unibanco', 'fullName' => 'ITAÚ UNIBANCO S.A.'],
+            ], 200),
+    ]);
+
+    $this->getJson(route('financial.accounts.banks'))
+        ->assertSuccessful()
+        ->assertExactJson([]);
+
+    expect(Cache::has('brasilapi.banks.v1'))->toBeFalse();
+
+    $this->getJson(route('financial.accounts.banks'))
+        ->assertSuccessful()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.code', '341');
+
+    expect(Cache::has('brasilapi.banks.v1'))->toBeTrue();
+    Http::assertSentCount(2);
+});
+
+it('does not cache an empty array when BrasilAPI responds with an empty catalog', function () {
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://brasilapi.com.br/api/banks/v1' => Http::sequence()
+            ->push([], 200)
+            ->push([
+                ['code' => 1, 'name' => 'Banco do Brasil', 'fullName' => 'BANCO DO BRASIL S.A.'],
+            ], 200),
+    ]);
+
+    $this->getJson(route('financial.accounts.banks'))
+        ->assertSuccessful()
+        ->assertExactJson([]);
+
+    expect(Cache::has('brasilapi.banks.v1'))->toBeFalse();
+
+    $this->getJson(route('financial.accounts.banks'))
+        ->assertSuccessful()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.name', 'Banco do Brasil');
+
+    expect(Cache::has('brasilapi.banks.v1'))->toBeTrue();
+    Http::assertSentCount(2);
 });

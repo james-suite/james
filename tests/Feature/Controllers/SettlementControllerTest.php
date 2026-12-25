@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SettlementType;
+use App\Enums\TransactionStatus;
 use App\Models\Contact;
 use App\Models\FinancialAccount;
 use App\Models\FinancialCreditCard;
@@ -329,7 +330,7 @@ it('preselects custom payment tags when editing a settlement', function () {
         ->assertViewHas('defaultPrimaryTag', $customTag->id);
 });
 
-it('keeps the financial transaction when an edited settlement stops linking to it', function () {
+it('deletes the financial transaction when an edited settlement unchecks create_transaction', function () {
     $contact = Contact::factory()->create();
     $transaction = FinancialTransaction::factory()->create();
     $settlement = Settlement::create([
@@ -349,8 +350,69 @@ it('keeps the financial transaction when an edited settlement stops linking to i
         'create_transaction' => false,
     ])->assertRedirect(route('settlements.contact.show', $contact));
 
-    $this->assertDatabaseHas('financial_transactions', ['id' => $transaction->id]);
+    $this->assertSoftDeleted('financial_transactions', ['id' => $transaction->id]);
     expect($settlement->fresh()->financial_transaction_id)->toBeNull();
+});
+
+it('creates card settlement transactions with pending status and updates status when switching target', function () {
+    FinancialTag::factory()->create([
+        'id' => FinancialTag::REEMBOLSO_ID,
+        'name' => 'Reembolso',
+    ]);
+    $contact = Contact::factory()->create();
+    $account = FinancialAccount::factory()->create();
+    $card = FinancialCreditCard::factory()->create([
+        'financial_account_id' => $account->id,
+        'closing_day' => 10,
+        'due_day' => 15,
+    ]);
+
+    $this->post(route('settlements.store', $contact), [
+        'type' => SettlementType::TheyOwe->value,
+        'amount' => 180,
+        'description' => 'Compra no cartão',
+        'date' => '2026-08-11',
+        'create_transaction' => true,
+        'targetType' => 'card',
+        'financial_credit_card_id' => $card->id,
+    ])->assertRedirect(route('settlements.contact.show', $contact));
+
+    $settlement = Settlement::query()->latest('id')->firstOrFail();
+    $transaction = $settlement->financialTransaction()->with('invoice')->firstOrFail();
+
+    expect($transaction->status)->toBe(TransactionStatus::Pending)
+        ->and($transaction->financial_account_id)->toBeNull()
+        ->and($transaction->invoice->financial_credit_card_id)->toBe($card->id);
+
+    $this->put(route('settlements.update', $settlement), [
+        'type' => SettlementType::TheyOwe->value,
+        'amount' => 180,
+        'description' => 'Compra na conta',
+        'date' => '2026-08-11',
+        'create_transaction' => true,
+        'targetType' => 'account',
+        'financial_account_id' => $account->id,
+    ])->assertRedirect(route('settlements.contact.show', $contact));
+
+    expect($transaction->fresh())
+        ->status->toBe(TransactionStatus::Posted)
+        ->financial_account_id->toBe($account->id)
+        ->financial_credit_card_invoice_id->toBeNull();
+
+    $this->put(route('settlements.update', $settlement), [
+        'type' => SettlementType::TheyOwe->value,
+        'amount' => 180,
+        'description' => 'Compra novamente no cartão',
+        'date' => '2026-08-11',
+        'create_transaction' => true,
+        'targetType' => 'card',
+        'financial_credit_card_id' => $card->id,
+    ])->assertRedirect(route('settlements.contact.show', $contact));
+
+    expect($transaction->fresh())
+        ->status->toBe(TransactionStatus::Pending)
+        ->financial_account_id->toBeNull()
+        ->financial_credit_card_invoice_id->not->toBeNull();
 });
 
 it('keeps reimbursement as the primary tag when no payment tags are selected', function () {
@@ -479,6 +541,56 @@ it('rolls back the related transaction when deleting a settlement fails', functi
 
     $this->assertNotSoftDeleted($settlement);
     $this->assertNotSoftDeleted($transaction);
+});
+
+it('restores a soft-deleted settlement and its linked financial transaction', function () {
+    $contact = Contact::factory()->create();
+    $transaction = FinancialTransaction::factory()->create();
+    $settlement = Settlement::create([
+        'contact_id' => $contact->id,
+        'financial_transaction_id' => $transaction->id,
+        'type' => SettlementType::TheyOwe->value,
+        'amount' => 100,
+        'description' => 'Restaurar teste',
+        'date' => '2026-08-30',
+    ]);
+
+    $transaction->delete();
+    $settlement->delete();
+
+    $this->post(route('settlements.restore', $settlement->id))
+        ->assertRedirect(route('settlements.trashed'));
+
+    $this->assertNotSoftDeleted($settlement);
+    $this->assertNotSoftDeleted($transaction);
+});
+
+it('rolls back the settlement restore when restoring the linked financial transaction fails', function () {
+    $contact = Contact::factory()->create();
+    $transaction = FinancialTransaction::factory()->create();
+    $settlement = Settlement::create([
+        'contact_id' => $contact->id,
+        'financial_transaction_id' => $transaction->id,
+        'type' => SettlementType::TheyOwe->value,
+        'amount' => 100,
+        'description' => 'Rollback restore',
+        'date' => '2026-08-30',
+    ]);
+
+    $transaction->delete();
+    $settlement->delete();
+
+    $eventName = 'eloquent.restoring: '.FinancialTransaction::class;
+    Event::listen($eventName, fn () => throw new RuntimeException('Simulated restore failure'));
+
+    try {
+        $this->post(route('settlements.restore', $settlement->id))->assertServerError();
+    } finally {
+        Event::forget($eventName);
+    }
+
+    $this->assertSoftDeleted($settlement);
+    $this->assertSoftDeleted($transaction);
 });
 
 it('calculates global totals based on net balance per contact, not gross amounts', function () {
