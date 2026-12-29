@@ -6,7 +6,7 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: componentes-tecnicos, bibliotecas-candidatas, arquitetura-2-0, ui-ux-2-0, decisoes-e-pendencias, fases-2-0, migracao-2-0, notificacoes
+related: componentes-tecnicos, bibliotecas-candidatas, arquitetura-2-0, ui-ux-2-0, decisoes-e-pendencias, fases-2-0, notificacoes
 source_refs: https://laravel.com/docs/13.x, https://livewire.laravel.com/docs/4.x, https://fluxui.dev/docs/installation, https://github.com/livewire/blaze
 updated: 2026-12-25
 ---

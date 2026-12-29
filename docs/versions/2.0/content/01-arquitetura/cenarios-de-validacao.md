@@ -6,7 +6,7 @@ type: acceptance-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, validação
-related: planejamento-2-0, modelo-de-dados, financas, cartoes, acertos, tags, migracao-2-0, fases-2-0, assistente-pessoal-rag
+related: planejamento-2-0, modelo-de-dados, financas, cartoes, acertos, tags, fases-2-0, assistente-pessoal-rag
 source_refs:
 updated: 2026-11-14
 ---

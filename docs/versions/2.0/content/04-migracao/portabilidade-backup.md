@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, exportação
-related: migracao-2-0, migration-20-imports, compatibilidade-legado, documentos-arquivos, tags, financas, seguranca-backup-whatsapp-propostas
+related: migration-20-imports, documentos-arquivos, tags, financas, seguranca-backup-whatsapp-propostas
 source_refs:
-updated: 2026-12-25
+updated: 2026-12-29
 ---
 
 ## Escopos e entrega
@@ -20,7 +20,16 @@ updated: 2026-12-25
 | Documentos PDF compartilháveis | Demonstrativos formatados com identidade visual do James: faturas de cartão de crédito, extratos de transações filtradas, relatórios e resumos de acertos | Própria conta ou compartilhamento externo (envio de fatura, acerto ou comprovante) |
 | Backup integral da instalação | Banco completo, armazenamento privado, configurações necessárias, versões e segredos de recuperação protegidos | Operador autorizado da instalação, restauração do serviço pessoal |
 
-A exportação continua disponível no James 2.0 ao longo do uso. A migração do 1.x utiliza o mesmo princípio de pacote versionado e adaptadores por versão. Cada módulo precisa ter um contrato de exportação antes da entrega.
+A exportação continua disponível no James 2.0 ao longo do uso. Cada módulo precisa ter um contrato de exportação antes da entrega.
+
+## Importação genérica com mapeamento de colunas
+
+Trazer dados do James 1 (ou de qualquer outro sistema) é trabalho externo ao James 2 — feito por skill/agente fora do repositório, por outra LLM, ou enviando o CSV no chat da IA do próprio James para ela propor ajustes como pendência aprovável. O James 2 conhece apenas a importação genérica:
+
+- **Formato padrão do James:** importa direto, sem perguntas.
+- **CSV de fora:** tela para mapear coluna do arquivo → campo do app, com prévia antes de gravar, validação e relatório detalhado do que entrou, do que foi recusado e por quê.
+- **Deduplicação:** mesma assinatura (`conta + valor + data ±2 dias + descrição normalizada`) marca **provável duplicata** para confirmação humana, nunca descarte silencioso. Identificador único do arquivo (ex.: `FITID`) na mesma conta é duplicata certa: pula e conta no relatório.
+- **Mapeamento salvo:** pode ser reaproveitado em importações seguintes da mesma origem.
 
 ## Pacote completo da conta
 
@@ -44,7 +53,7 @@ Medidas de consumo, caixa, dívida e acerto trazem nomes e bases próprios. O re
 
 ## Documentos PDF compartilháveis
 
-Expandir o fluxo iniciado no 1.x com a exportação de faturas de cartão de crédito em PDF para cobrir também extratos de transações (respeitando filtros ativos de período, conta, cartão, categoria e tags), relatórios analíticos e demonstrativos de acertos para envio a terceiros.
+Exportar faturas de cartão de crédito em PDF e cobrir também extratos de transações (respeitando filtros ativos de período, conta, cartão, categoria e tags), relatórios analíticos e demonstrativos de acertos para envio a terceiros.
 
 Todos os PDFs compartilham um layout editorial consistente com a marca e o logo do James, cabeçalho com período/escopo dos filtros aplicados, resumo de totais, listagem paginada sem quebra de linha no meio de registros e rodapé com carimbo de geração e paginação. A exportação de fatura de cartão permanece como caso prioritário, acompanhando o detalhamento de parcelas, créditos, encargos e pagamentos múltiplos do 2.0.
 
@@ -67,12 +76,12 @@ Definir destino, frequência, retenção, cópias independentes e exercícios pe
 
 O manifesto mantém referência às versões originais fixadas no snapshot, com retenção temporária enquanto a geração estiver ativa. O pacote completo só recebe conclusão quando todos os grupos declarados e seus arquivos conferirem. Uma conta ainda pode receber dados novos durante exportação, e esses dados pertencem ao próximo snapshot.
 
-O importador registra adaptadores suportados por formato e versão. A entrega de portabilidade do 2.0 inclui validação e importação de seu pacote pessoal em conta de destino vazia, além do adaptador legado 1.x. Ambos remapeiam IDs e preservam relações. Credenciais e associações com dispositivos/calendários exigem reconfiguração explícita.
+O importador registra adaptadores suportados por formato e versão. A entrega de portabilidade do 2.0 inclui validação e importação de seu pacote pessoal em conta de destino vazia, remapeando IDs e preservando relações. Credenciais e associações com dispositivos/calendários exigem reconfiguração explícita.
 
 Relatórios CSV escapam células que possam ser interpretadas como fórmula por planilhas e declaram o escape no manifesto. O JSON preserva valores originais, decimais como strings e unidades monetárias inteiras sem perda de precisão. Separadores, codificação e fuso ficam identificados.
 
 ## Pacotes preparados e histórico de transformação
 
-O pacote exportável conserva também as decisões de migração e seus mapas de origem quando existentes. Uma preparação externa pode reorganizar o conteúdo para o schema-alvo, usando o formato versionado do importador e referências ao pacote original.
+O pacote exportável conserva as relações e proveniências das transformações aprovadas na própria importação genérica. Uma preparação externa pode reorganizar o conteúdo antes da entrada usando o formato padrão do importador.
 
-As contagens e os relatórios comparativos distinguem dados de origem e dados transformados. A exportação do 2.0 representa a organização vigente e permite consultar a proveniência das transformações aprovadas.
+As contagens e os relatórios comparativos distinguem dados recebidos e dados recusados ou confirmados manualmente.

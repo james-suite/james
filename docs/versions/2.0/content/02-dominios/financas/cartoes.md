@@ -6,7 +6,7 @@ type: domain-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, domínio
-related: planejamento-2-0, modelo-de-dados, financas, migracao-2-0, compatibilidade-legado, migrations, enums
+related: planejamento-2-0, modelo-de-dados, financas, migrations, enums
 source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialCreditCardInvoice.php, https://github.com/james-suite/james-legacy/blob/master/app/Models/FinancialCreditCard.php
 updated: 2026-12-25
 ---

@@ -6,7 +6,7 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: migrations, enums, financas, acertos, pessoas-empresas, veiculos, produtos-precos, arquitetura-2-0, compatibilidade-legado, assistente-pessoal-rag, migration-19-health, saude-treinos
+related: migrations, enums, financas, acertos, pessoas-empresas, veiculos, produtos-precos, arquitetura-2-0, assistente-pessoal-rag, migration-19-health, saude-treinos
 source_refs:
 updated: 2026-12-25
 ---

@@ -6,9 +6,9 @@ type: overview
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: planejamento-2-0, modelo-de-dados, migrations, enums, fases-2-0, migracao-2-0, chat-central, assistente-pessoal-rag, modulos-e-integracoes
+related: planejamento-2-0, modelo-de-dados, migrations, enums, fases-2-0, processo-desenvolvimento, chat-central, assistente-pessoal-rag, modulos-e-integracoes
 source_refs:
-updated: 2026-12-21
+updated: 2026-12-29
 ---
 
 ## Comece pelo plano
@@ -17,7 +17,8 @@ O planejamento preserva a experiência dos módulos atuais e os conecta melhor: 
 
 - [Planejamento completo](doc:planejamento-2-0), [escopo](doc:escopo-2-0) e [decisões](doc:decisoes-e-pendencias).
 - [Modelo de dados](doc:modelo-de-dados), [migrations](doc:migrations), [enums](doc:enums) e [componentes técnicos](doc:componentes-tecnicos).
-- [Migração por arquivo no navegador](doc:migracao-2-0) e [compatibilidade com o James atual](doc:compatibilidade-legado).
+- [Exportação, portabilidade e importação genérica](doc:portabilidade-backup).
+- [Processo de desenvolvimento e GitHub](doc:processo-desenvolvimento).
 - [Fases de desenvolvimento](doc:fases-2-0).
 - [Integrações entre módulos e módulos candidatos para depois](doc:modulos-e-integracoes).
 
@@ -36,7 +37,7 @@ O conteúdo está dividido por assunto, tanto nas fontes quanto na navegação l
 | `02-dominios/memoria-e-contexto/` | Diário, lugares/check-ins, links/ler depois, mídia/jogos, IA, chat central (com modo código) e RAG. |
 | `02-dominios/bens-e-saude/` | Veículos, patrimônio, casa, garantias/emprestei, cozinha/despensa e saúde/treinos. |
 | `03-dados/` | Catálogos e especificações detalhadas de enums e migrations. |
-| `04-migracao/` | Portabilidade permanente, backup, importação do arquivo e compatibilidade com o James 1.x. |
+| `04-migracao/` | Portabilidade permanente, backup e importação genérica. |
 
 ### Módulos financeiros
 
@@ -54,6 +55,6 @@ O conteúdo está dividido por assunto, tanto nas fontes quanto na navegação l
 
 [Veículos](doc:veiculos) · [Patrimônio](doc:patrimonio) · [Casa](doc:casa) · [Garantias e "emprestei"](doc:garantias-emprestei) · [Cozinha e despensa](doc:cozinha-despensa) · [Saúde/treinos](doc:saude-treinos).
 
-[Consulte a documentação da versão 1.x](versions/1.x/), com as funcionalidades publicadas atualmente.
+[Documentação e código do James 1.x no repositório james-legacy](https://github.com/james-suite/james-legacy).
 
 [Integrações e consistência entre módulos](doc:integracoes-e-consistencia) e [portabilidade completa](doc:portabilidade-backup) reúnem os contratos transversais.

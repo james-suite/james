@@ -1,7 +1,7 @@
 ---
 id: planejamento-2-0
 title: Planejamento do James
-description: Índice de produto, domínio, schema, enums, componentes e migração.
+description: Índice de produto, domínio, schema, enums, componentes, portabilidade e processo.
 type: planning
 status: proposed
 visibility: public
@@ -13,9 +13,9 @@ updated: 2026-12-03
 
 ## Direção
 
-O planejamento preserva a experiência e os dados úteis do James, melhora o núcleo financeiro e prepara módulos pessoais mais conectados. Esta é a documentação principal; a documentação da versão 1.x fica disponível no seletor de versões e na página inicial. Desenvolvimento previsto para 2027 com starter kit disponível naquele momento e Flux 2 gratuito.
+O planejamento preserva a experiência e os dados úteis do James, melhora o núcleo financeiro e prepara módulos pessoais mais conectados. Esta é a documentação principal do James 2; a documentação e o código da versão 1.x ficam no repositório [`james-legacy`](https://github.com/james-suite/james-legacy). Desenvolvimento em fatias verticais visíveis a partir de **Laravel Starter Kit** (Livewire) e **Fortify básico** para login.
 
-A instalação opera com um único usuário proprietário. A tabela `users` permanece convencional e permite múltiplos registros estruturalmente. O fluxo de instalação cria uma conta, e o produto oferece login e manutenção do próprio perfil. Cadastro público, convites, gestão de outras contas e compartilhamento ficam fora do escopo atual. As FKs de propriedade e relações de domínio são preservadas. Rateios são registros pessoais com contatos. A migração será por arquivo baixado do 1.x e enviado no navegador do 2.0, sempre para a conta autenticada.
+A instalação opera com um único usuário proprietário. A tabela `users` permanece convencional e permite múltiplos registros estruturalmente. O fluxo de instalação cria uma conta, e o produto oferece login e manutenção do próprio perfil. Cadastro público, convites, gestão de outras contas e compartilhamento ficam fora do escopo atual. As FKs de propriedade e relações de domínio são preservadas. Rateios são registros pessoais com contatos. Dados externos (incluindo os do James 1) entram apenas pela importação genérica com CSV preparado por fora.
 
 ## Planejamento técnico
 
@@ -32,9 +32,8 @@ A instalação opera com um único usuário proprietário. A tabela `users` perm
 | [Ecossistema Laravel](doc:ecossistema-laravel) | Recursos nativos aplicáveis aos módulos e opções adicionais aguardando decisão. |
 | [UI e UX](doc:ui-ux-2-0) | Flux gratuito e padrões adaptados do SGE. |
 | [Auditoria](doc:auditoria-2-0) | Autoria, escopo e histórico funcional. |
-| [Portabilidade e backup](doc:portabilidade-backup) | Exportação de todos os módulos, relatórios reproduzíveis e recuperação integral da instalação. |
-| [Migração pelo navegador](doc:migracao-2-0) | Arquivo completo, prévia, confirmação e destino pessoal. |
-| [Compatibilidade 1.x](doc:compatibilidade-legado) | Conversão por entidade e reconciliação. |
+| [Portabilidade e backup](doc:portabilidade-backup) | Exportação de todos os módulos, importação genérica, relatórios reproduzíveis e recuperação integral da instalação. |
+| [Processo de desenvolvimento](doc:processo-desenvolvimento) | Regras gratuitas, templates locais, labels, segurança e estrutura da organização no GitHub. |
 | [Cenários de validação](doc:cenarios-de-validacao) | Exemplos numéricos e resultados que o desenho precisa suportar. |
 | [Fases](doc:fases-2-0) | Sequência de protótipos, implementação e preparação do lançamento. |
 | [Decisões e pendências](doc:decisoes-e-pendencias) | Confirmado, proposto e ainda em aberto. |
@@ -48,4 +47,4 @@ As notas de domínio seguem pastas por contexto: [finanças](doc:financas), [org
 
 Manter o produto reconhecível, completo, self-hosted e gratuito; separar fato econômico, pagamento e acerto; não contar fatura, liquidação ou devolução comercial duas vezes; permitir parcela própria zero; usar contatos e veículos como dimensões tipadas sem transformá-los em tags; preservar datas e procedência; não criar usuários a partir de contatos; manter IA e chat central opcionais, auditáveis e revisáveis; o modelo nunca escreve direto no banco, nunca soma valores financeiros nem executa SQL; não armazenar tudo em JSON nem copiar o banco inteiro para um modelo.
 
-As notas de migrations e enums são contratos propostos. O livro interno e o registro comum de vínculos passam por protótipo antes de se tornarem decisões definitivas. O formato de migração deve ser estável antes do primeiro lançamento, e não acrescentado só no fim.
+As notas de migrations e enums são contratos propostos. O livro interno e o registro comum de vínculos passam por protótipo antes de se tornarem decisões definitivas. O formato padrão de exportação e importação genérica deve ser estável desde a entrega de portabilidade.

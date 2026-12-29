@@ -203,11 +203,15 @@
         ]
       },
       {
-        "label": "Exportação e migração",
+        "label": "Exportação e portabilidade",
         "items": [
-          "portabilidade-backup",
-          "migracao-2-0",
-          "compatibilidade-legado"
+          "portabilidade-backup"
+        ]
+      },
+      {
+        "label": "Processo",
+        "items": [
+          "processo-desenvolvimento"
         ]
       }
     ]

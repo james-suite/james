@@ -6,7 +6,7 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: modelo-de-dados, migration-00-base, notificacoes, ia-e-memoria, compatibilidade-legado
+related: modelo-de-dados, migration-00-base, notificacoes, ia-e-memoria
 source_refs:
 updated: 2026-12-25
 ---

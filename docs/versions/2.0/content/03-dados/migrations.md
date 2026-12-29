@@ -6,7 +6,7 @@ type: development-hub
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, dados
-related: planejamento-2-0, modelo-de-dados, enums, componentes-tecnicos, fases-2-0, compatibilidade-legado
+related: planejamento-2-0, modelo-de-dados, enums, componentes-tecnicos, fases-2-0
 source_refs:
 updated: 2026-12-21
 ---
@@ -41,7 +41,7 @@ Os números são identificadores editoriais, não timestamps nem ordem obrigató
 | [17 — Agenda e séries](doc:migration-17-calendar) | Organização | 02, 13. Extensões de IA/tarefas após 12/16 |
 | [18 — Bens e avaliações](doc:migration-18-assets) | Patrimônio | 02, 03, 06, 22. Vínculo opcional de veículo após 15 |
 | [19 — Saúde e treinos](doc:migration-19-health) | Saúde | 02. Organização por tarefas pode usar 16 |
-| [20 — Exportação, importação e mapeamento legado](doc:migration-20-imports) | Portabilidade | 00–11, 22 |
+| [20 — Exportação, portabilidade e importação genérica](doc:migration-20-imports) | Portabilidade | 00–11, 22 |
 | [21 — Catálogo de produtos e preços observados](doc:migration-21-products) | Produtos e preços | 02, 03, 06, 13 |
 | [22 — Documentos, versões e anexos compartilhados](doc:migration-22-documents) | Documentos e anexos | 00, 02, 03 |
 | [23 — Viagens e reservas](doc:migration-23-viagens-reservas) | Organização | 02, 06, 13, 15, 22 |
@@ -62,13 +62,13 @@ Os números são identificadores editoriais, não timestamps nem ordem obrigató
 
 A extensão opcional futura do pacote 12 para conversas, memória derivada e busca vetorial está descrita em [Migration 12 — IA](doc:migration-12-ai) e no [plano do assistente pessoal](doc:assistente-pessoal-rag); ela não adiciona tabelas obrigatórias à sequência acima.
 
-Uma importação manual do Apple Saúde, se aprovada após validar um XML real, estende a [Migration 19 — Saúde e treinos](doc:migration-19-health) com origem e lote de arquivo; não cria conexão HealthKit, app iOS nem sincronização. Ela não é requisito da primeira migração do James.
+Uma importação manual do Apple Saúde, se aprovada após validar um XML real, estende a [Migration 19 — Saúde e treinos](doc:migration-19-health) com origem e lote de arquivo; não cria conexão HealthKit, app iOS nem sincronização. Ela não é requisito da primeira entrega do financeiro.
 
 ## Evolução sem tabelas prematuras
 
-A sequência não obriga construir módulos futuros antes de entregar a base financeira migrável. A preferência e o contexto geográfico por ação são previstos na base/identidade; lugares e visitas/check-ins têm seu contrato de domínio no pacote 13. Veículos, agenda, patrimônio e saúde recebem migrations quando seus marcos começarem. O núcleo de `Document`/versões/vínculos é necessário desde os uploads do financeiro e a conversão do legado (pacote 22); a tela completa da biblioteca, lembretes e OCR podem ser priorizados depois. Conversas, embeddings e memória derivada do assistente do James ficam como extensão futura opcional, sem tabelas ou extensão pgvector obrigatórias no primeiro lançamento.
+A sequência não obriga construir módulos futuros antes de entregar o núcleo financeiro. A preferência e o contexto geográfico por ação são previstos na base/identidade; lugares e visitas/check-ins têm seu contrato de domínio no pacote 13. Veículos, agenda, patrimônio e saúde recebem migrations quando seus marcos começarem. O núcleo de `Document`/versões/vínculos é necessário desde os uploads do financeiro e anexos/documentos (pacote 22); a tela completa da biblioteca, lembretes e OCR podem ser priorizados depois. Conversas, embeddings e memória derivada do assistente do James ficam como extensão futura opcional, sem tabelas ou extensão pgvector obrigatórias no primeiro lançamento.
 
-Referências cruzadas: [Enums](doc:enums), [componentes técnicos](doc:componentes-tecnicos) e [compatibilidade com o 1.x](doc:compatibilidade-legado).
+Referências cruzadas: [Enums](doc:enums), [componentes técnicos](doc:componentes-tecnicos) e [portabilidade e importação](doc:portabilidade-backup).
 
 ## Dependências opcionais e contratos comuns
 

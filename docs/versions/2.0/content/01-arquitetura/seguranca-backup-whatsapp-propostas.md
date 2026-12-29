@@ -8,7 +8,7 @@ visibility: public
 tags: james/2.0, planejamento, segurança, backup, whatsapp
 related: arquitetura-2-0, portabilidade-backup, notificacoes, agenda-tarefas, decisoes-e-pendencias
 source_refs:
-updated: 2026-12-25
+updated: 2026-12-29
 ---
 
 > **Status geral:** os itens marcados com **(Decisão fechada — 25/12/2026)** foram aprovados pelo Arthur no `/grill-me` de 25/12/2026. Os demais itens permanecem como **propostas aguardando validação do Arthur**.
@@ -52,6 +52,26 @@ Todas as medidas abaixo são **Decisões fechadas (25/12/2026)**:
 
 - **Driver e isolamento:** manter o número pessoal fora da API oficial e usar **`WuzAPI` (`whatsmeow`, MIT)** em quarentena local apenas em `127.0.0.1`, com **sessão fora do backup**, **webhook assinado** e **versão pinada** com atualização deliberada (nunca automática). O James fala com o sidecar exclusivamente atrás de uma **abstração própria mínima** (`parear`, `enviar`, `receber`, `status`), sem vazar chamadas do WuzAPI pelo domínio — permitindo trocar o driver no futuro (ex.: `whatsapp-rust`) sem alterar o restante da aplicação. *Alternativas descartadas:* API oficial, Evolution (telemetria), WAHA (recursos atrás de paywall) e Baileys (Node.js mais pesado e sensível a quebras).
 - **Regras de cobrança automatizada:** envios em lote sempre exigem **revisão e confirmação prévia**, respeitam **janela de horário (09h–20h)**, **espaçamento aleatório (30–90s)**, **texto variado** e **teto diário** (ex.: 10 mensagens). Quando o contato responde, a mensagem entra na caixa de entrada do James/Chat como contexto para revisão humana — o sistema **nunca auto-responde nem dá baixa automaticamente**. WhatsApp **nunca** é canal de notificação ou briefing para o Arthur (apenas tela inicial + Push). *Alternativas descartadas:* auto-resposta da IA sobre valores ou limitar apenas a envio unitário sem lote.
+- **Conversa e inbox completa (inspiração ZapFlow, sem CRM comercial):**
+  - **Debounce:** esperar a pessoa parar de mandar mensagens seguidas e responder à sequência inteira uma única vez.
+  - **Controle de pausa:** pausa automática quando o Arthur responde pelo celular; botão de pausar/devolver para a IA por conversa.
+  - **Filtros de ruído:** ignorar grupos, status e o próprio número; conversa pessoal fora dos contatos não vira registro.
+  - **Normalização de telefone:** tratar com/sem `55` e com/sem `9` sem duplicar contato.
+  - **Rascunho e follow-up:** rascunho guardado por conversa; follow-up cai no campo de escrita para revisão antes de enviar.
+  - **Mídia nos dois sentidos:** foto, vídeo, documento e áudio (com transcrição quando configurada), sempre validando o arquivo pelos bytes, não pela extensão.
+  - **Interações e estado:** reação, citar/responder, editar e apagar a própria mensagem com auditoria, foto de perfil do contato e status de mensagem não enviada.
+  - **Pix na conversa:** copia-e-cola gerado localmente, vinculado ao acerto, com QR Code na conversa.
+  - **Painel lateral de contexto:** acertos abertos, última conversa e próximo passo do contato.
+
+## Automação: receitas nativas + n8n opcional via MCP
+
+- **Receitas nativas:** automação do dia a dia é receita simples no formato `gatilho → condição → ação`, usando apenas peças do James.
+  - **Gatilhos:** agendamento, evento interno, webhook, manual.
+  - **Ações:** criar tarefa, rascunho de transação, tag, push, preparar cobrança, chamar ferramenta MCP.
+  - **Bloco de IA opcional:** apenas classifica/resume e cai em pendência ou aprovação.
+- **Segurança das receitas:** toda automação nasce **desligada**, com teste em dados de exemplo antes de ligar, histórico de execução, teto, *kill switch*, idempotência e auditoria com causador (usuário, IA do James, sistema determinístico, MCP externo). Dinheiro saindo, exclusão e envio a terceiro exigem aprovação. Sem bloco de código arbitrário nem HTTP livre no início.
+- **n8n opcional via MCP:** o n8n é vizinho opcional instalado à parte (fora do instalador, não é dependência do núcleo; sem ele o James funciona inteiro). Conexão somente via `/mcp`, com token por escopo e expiração por faixa de risco.
+- **Trava no servidor do James:** o n8n pede; o James executa, pede aprovação ou recusa por teto/escopo/regra. Workflow externo não fura aprovação, não envia cobrança sozinho e não recebe dado sensível claro além do mínimo do escopo. Evento que sai para o n8n leva apenas o mínimo necessário, tokenizado quando for identificador sensível.
 
 ## Push iOS
 

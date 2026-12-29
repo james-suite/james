@@ -6,7 +6,7 @@ type: enum-reference
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, dados
-related: planejamento-2-0, enums, migrations, migracao-2-0
+related: planejamento-2-0, enums, migrations, portabilidade-backup
 source_refs:
 updated: 2026-11-07
 ---

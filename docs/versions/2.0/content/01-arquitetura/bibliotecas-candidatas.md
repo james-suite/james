@@ -6,7 +6,7 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: componentes-tecnicos, modelo-de-dados, migracao-2-0, portabilidade-backup, notificacoes, agenda-tarefas, documentos-arquivos, ia-e-memoria, chat-central, assistente-pessoal-rag
+related: componentes-tecnicos, modelo-de-dados, portabilidade-backup, notificacoes, agenda-tarefas, documentos-arquivos, ia-e-memoria, chat-central, assistente-pessoal-rag
 source_refs: https://github.com/brick/money, https://github.com/laravel-notification-channels/webpush, https://sabre.io/vobject/, https://sabre.io/dav/, https://opis.io/json-schema/2.x/, https://laravel.com/docs/13.x/scout, https://laravel.com/docs/13.x/ai-sdk
 updated: 2026-12-27
 ---

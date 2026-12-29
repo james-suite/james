@@ -6,9 +6,9 @@ type: planning
 status: proposed
 visibility: public
 tags: james/2.0, planejamento
-related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, migracao-2-0, componentes-tecnicos, chat-central, assistente-pessoal-rag
+related: tags, cartoes, acertos, notificacoes, veiculos, produtos-precos, componentes-tecnicos, chat-central, assistente-pessoal-rag
 source_refs: https://tuffui.com/components, https://github.com/last-refuge/overlook, https://easyui.site/components, https://github.com/sge-suite/sge/blob/master/resources/views/components/sector/%E2%9A%A1command-palette.blade.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteItems.php, https://github.com/sge-suite/sge/blob/master/app/Support/SectorCommandPaletteSearch.php, https://github.com/sge-suite/sge/blob/master/resources/js/keyboard-navigation.js, https://github.com/sge-suite/sge/blob/master/resources/views/components/keyboard-shortcuts-modal.blade.php, https://stitch.google.com/projects/4366870569694186776
-updated: 2026-12-25
+updated: 2026-12-29
 ---
 
 ## Linguagem do produto
@@ -203,7 +203,8 @@ Antes de congelar o schema, prototipar compra mista, fatura parcial, rateio sem 
 
 ## Decisões fechadas de design, UX e PDF (21/12/2026)
 
-- **Paleta e tema claro:** paleta quente com acento laranja `#F58216`. O tema escuro está aprovado. O tema claro precisa suavizar o fundo e as superfícies (clarear e neutralizar, deixando o laranja como acento pontual, sem banho de cor); ajuste fino fica para validação visual olhando a tela.
+- **Paleta, tema escuro e tema claro (calibrado em 29/12/2026):** paleta aprovada `#171716`, `#262624`, `#ecece8` com acento laranja `#F58216`. No tema escuro: fundo grafite (nunca preto puro), degraus fundo/card/borda visíveis também no monitor (um pouco mais abertos que no James 1), texto principal quase branco, texto secundário legível (um tom acima do cinza do James 1) e peso mínimo 400/500 no corpo. Desktop com fonte base maior e largura de conteúdo contida, sem espalhar pela tela inteira. Tela só é aprovada depois de julgada no celular e no monitor. Tema claro fica como opção seguindo o sistema, suavizando fundo e superfícies com o laranja como acento pontual.
+- **Ícones (29/12/2026):** estilo de referência `bulk` (preenchido com detalhe interno), desenhado pelo Arthur — não copiar SVG de biblioteca paga. Pacote separado na organização sob licença MIT, contendo só os ícones realmente usados, instalável via Composer como componentes Blade. Cuidado com tamanho mínimo: abaixo de ~18px o detalhe interno fecha; em lista densa, variante mais simples respira melhor.
 - **Contraste WCAG AA preservando `#F58216`:** texto escuro sobre fundo `#F58216` em botões e badges, mais um token derivado de laranja mais escuro para texto e links sobre fundo claro no tema claro.
 - **Raio proporcional (sem pill):** raio proporcional ao tamanho do elemento, com teto de `12px` e piso de `4px`, nunca pill. Pill fica apenas onde a forma é significado (avatar, ponto de status, progresso).
 - **Shell flutuante e navegação em camadas:** no desktop, shell flutuante leve (sem `backdrop-blur`) com sidebar limpa mostrando módulos no primeiro nível e sub-navegação dentro de cada módulo.

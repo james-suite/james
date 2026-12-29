@@ -6,7 +6,7 @@ type: domain-plan
 status: proposed
 visibility: public
 tags: james/2.0, planejamento, domínio
-related: planejamento-2-0, modelo-de-dados, financas, cartoes, pessoas-empresas, compatibilidade-legado, migrations, migration-10-settlements, enum-payment-payer-type
+related: planejamento-2-0, modelo-de-dados, financas, cartoes, pessoas-empresas, migrations, migration-10-settlements, enum-payment-payer-type
 source_refs: https://github.com/james-suite/james-legacy/blob/master/app/Services/SettlementGroupService.php, https://github.com/james-suite/james-legacy/blob/master/app/Services/SettlementBalanceCalculator.php, https://github.com/james-suite/james-legacy/blob/master/app/Http/Requests/StoreSettlementGroupRequest.php
 updated: 2026-12-28
 ---
