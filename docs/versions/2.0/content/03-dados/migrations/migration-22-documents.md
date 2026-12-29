@@ -63,12 +63,6 @@ Upload começa em staging privado com dono, chave idempotente e expiração. Pre
 
 Bloquear substituição ou remoção isolada do original de uma versão publicada pela API de mídia. Purge precisa verificar vínculos de evidência, extrações, exportações em andamento e a política de retenção aprovada. A revisão atual do documento permanece separada das versões históricas fixadas.
 
-## Conversão do James 1.x
-
-Cada `media` da coleção `attachments` em transações, liquidações e grupos de acerto vira `Document` + primeira `document_version` + um vínculo ao registro legado mapeado. Preservar bytes, hash, MIME, nome, ordem, data disponível, espaço e lixeira. A preparação pode consolidar arquivos equivalentes num Document com versões e vários vínculos quando a pessoa confirmar. Registrar todas as origens e fixar as versões de evidência. Ausência ou hash inválido aparece no relatório.
-
-O conversor precisa mapear o `model_type/model_id` legado por uma allowlist; não resolver classes arbitrárias do manifesto. Avatares da coleção separada não são documentos. Anexos não recebem tipo/tag inferido pela descrição. `fiscal_documents` aponta para o mesmo documento original quando os IDs e conteúdo confirmarem a identidade.
-
 ## Componentes previstos
 
 CreateDocumentFromUpload; AddDocumentVersion; LinkDocumentToRecord; UnlinkDocumentFromRecord; DocumentPolicy; DownloadDocumentVersion; ValidateDocumentUpload; converter de anexos do James 1.x.

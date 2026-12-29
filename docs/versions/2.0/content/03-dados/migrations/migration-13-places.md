@@ -46,10 +46,6 @@ Após criar places, acrescentar a FK composta de fiscal_documents.issuer_place_i
 - `visits` representa check-ins/visitas. `activity_location_contexts` representa onde ocorreu uma ação de registro e não deve criar visita nem substituir `places.latitude/longitude`.
 - Uma empresa pode ser dona/operadora de vários lugares; transação e nota fiscal podem apontar para empresa e unidade separadamente. Resolver filial por identificador/endereço, e pedir revisão quando a correspondência for ambígua.
 
-## Conversão do James 1.x
-
-Não há visitas estruturadas para migrar. Notas antigas podem ser vinculadas manualmente; não geocodificar toda a vida financeira sem consentimento.
-
 ## Componentes previstos
 
 CreateVisit; BrowserLocationCapture; PlacesSearch; seleção/criação de lugar no formulário.

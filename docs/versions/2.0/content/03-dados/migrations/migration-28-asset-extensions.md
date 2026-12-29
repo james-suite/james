@@ -45,10 +45,6 @@ Extensão aditiva da [Migration 18](doc:migration-18-assets), criada sem renumer
 - Notas datadas sobre imóvel, cômodo ou bem reutilizam a primitiva polimórfica geral (a mesma do diário de veículos).
 - Índices por `(user_id, parent_id)` em `asset_locations`, `(user_id, warranty_expires_on)` em `assets` e `(user_id, returned_on)` em `asset_loans`.
 
-## Conversão do James 1.x
-
-Módulo novo. Sem tabelas equivalentes no 1.x.
-
 ## Componentes previstos
 
 SaveAssetLocation; MoveAssetToLocation; LendAsset; ReturnAsset; ExpiringWarrantiesQuery.

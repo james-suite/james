@@ -43,10 +43,6 @@ updated: 2026-11-03
 - UNIQUE(user_id, from_record_id, to_record_id, link_type_id); proibir auto-vínculo quando não fizer sentido. Índice inverso para navegar pelos vínculos recebidos.
 - Um vínculo não concede acesso nem copia conteúdo. Exclusão/inativação remove derivados e impede resolver conteúdo fora do escopo.
 
-## Conversão do James 1.x
-
-IDs antigos são guardados no mapa da importação, sem reutilizar PKs locais. Vínculos só são criados quando a relação legada é verificável.
-
 ## Componentes previstos
 
 RecordResolver; LinkRecords; Policies de origem/destino; invalidação de sugestões e futura busca.

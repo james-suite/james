@@ -48,10 +48,6 @@ updated: 2026-12-07
 - Template alterado não muda checklist já executado. Item não aplicável pode exigir motivo.
 - Índices por espaço/status/prazo; relógio usa timezone da pessoa e persiste instantes UTC.
 
-## Conversão do James 1.x
-
-Sem tabelas equivalentes no 1.x. Criar tarefas de migração somente por decisão, sem notificações externas automáticas.
-
 ## Componentes previstos
 
 CreateChecklistFromTemplate; CompleteTask; CompleteMaintenanceTask; ReopenChecklistItem; AddShoppingListItem; ToggleShoppingListItem; CreateShoppingList.

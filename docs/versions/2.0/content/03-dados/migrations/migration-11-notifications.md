@@ -68,10 +68,6 @@ A unicidade ativa pode ser implementada por índice parcial em (channel, subscri
 
 Uma falha depois da aceitação pelo provedor pode deixar confirmação ambígua. Repetir preserva a mesma notificação interna e o identificador visual por aviso ajuda a agrupar duplicatas no cliente. Corridas entre envio e resolução podem produzir aviso atrasado, e o show consulta o estado atual. Uma mensagem já exibida mantém o payload mínimo, com acesso aos detalhes condicionado à sessão correta.
 
-## Conversão do James 1.x
-
-Importar leitura e payload legados compatíveis como histórico. Não criar deliveries nem enviar notificações externas durante a importação. Preferências globais antigas são apresentadas para configuração pessoal, sem transportar tokens ou endpoints.
-
 ## Componentes previstos
 
 CreateDomainNotification; RequestDelivery; SendDelivery; RetryDelivery; ResolveReminder; digest por timezone.

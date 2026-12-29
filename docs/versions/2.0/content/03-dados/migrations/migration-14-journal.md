@@ -47,10 +47,6 @@ updated: 2026-11-14
 - Links e tags usam records; arquivos anexados são Documents com media privada e vínculo à entrada. Busca e futuras memórias derivadas seguem exclusão da fonte.
 - Markdown sanitizado na renderização; alterações concorrentes exigem revisão em vez de sobrescrever silenciosamente.
 
-## Conversão do James 1.x
-
-Módulo novo; notas de contatos continuam nos contatos, sem transformá-las automaticamente em entradas de diário.
-
 ## Componentes previstos
 
 CreateJournal; ArchiveJournal; MoveJournalEntry; SaveJournalEntry; RestoreJournalRevision; LinkRecords; autorização do texto, revisões e anexos.

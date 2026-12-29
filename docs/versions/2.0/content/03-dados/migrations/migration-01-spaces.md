@@ -28,10 +28,6 @@ updated: 2026-12-21
 - A retenção de `activity_location_contexts` é separada da retenção vitalícia do Activity Log; apagar o contexto geográfico preserva a ação auditada.
 - Jobs usam IDs persistidos e nunca `auth()` como fonte de contexto. Eventos automáticos não recebem localização da pessoa que os iniciou em outro momento.
 
-## Conversão do James 1.x
-
-A conta autenticada no 2.0 é a dona do arquivo importado. O usuário do 1.x aparece somente como proveniência histórica quando necessário.
-
 ## Componentes previstos
 
 Contexto regional compartilhado conforme [Componentes técnicos](doc:componentes-tecnicos); criação idempotente do usuário inicial; Policies por proprietário; casts de timezone e moeda.

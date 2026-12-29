@@ -46,10 +46,6 @@ Gerar ocorrências no fuso persistido da regra, conservando a data nominal como 
 
 O scheduler tem janela de recuperação limitada e apresenta prévia antes de materializar grande período atrasado. Uma ocorrência cancelada ou ignorada conserva sua chave, inclusive após restaurar o cadastro. Criação automática mantém instrumento e pagador como sugestões no rascunho financeiro até a efetivação pelo fluxo autorizado.
 
-## Conversão do James 1.x
-
-Preservar recorrências e datas já materializadas. Popular chaves de ocorrência antes de ativar scheduler para não gerar cópias de transações importadas.
-
 ## Componentes previstos
 
 GenerateOccurrence; PauseRecurrence; SkipOccurrence; PreviewNextDates; scheduler reprocessável por intervalo.

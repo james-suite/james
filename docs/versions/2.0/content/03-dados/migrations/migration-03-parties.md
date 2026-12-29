@@ -76,10 +76,6 @@ party_aliases guarda party_id, display_name, normalized_name, origem e contexto 
 
 A fusão mantém um mapa de origem para destino e revalida identificadores, grupos, relações e participações financeiras. Se ambas as Parties aparecem no mesmo rateio, revisar cotas, contribuições e liquidações antes de substituir FKs. A operação bloqueia o conjunto afetado e conserva snapshots históricos e exportação do mapa. Resolver colisões antes da publicação da fusão.
 
-## Conversão do James 1.x
-
-Contact vira Party segundo o tipo e os agrupamentos aprovados na preparação. A conversão inicial pode propor Person. Permitir Organization, fusão de duplicatas e reorganização de grupos antes da importação, com notas, mídia, vínculos e origens identificados no plano.
-
 ## Componentes previstos
 
 Create/UpdateParty; MergeParties sob revisão; normalização de documentos e contatos; combobox com criação inline autorizada.

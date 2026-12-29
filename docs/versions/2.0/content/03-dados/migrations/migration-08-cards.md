@@ -81,10 +81,6 @@ cycle_key é estável durante alterações de regra e importação. No ciclo men
 
 O protótipo inicial de limite considera principal ainda devido, incluindo parcelas futuras, pagamentos efetivos e créditos aplicáveis. A UI identifica data/base da informação e separa saldo de faturas vencidas e comprometimento futuro. Registrar compra histórica que supera o limite configurado apresenta aviso e preserva o fato confirmado.
 
-## Conversão do James 1.x
-
-Converter amount_paid/payment_transaction_id em histórico disponível, sem inventar parcelas de pagamentos já agregados. Compra legado efetivada em conta ao quitar fatura não pode gerar nova saída de caixa na conversão. Preservar closing_date/due_date reais.
-
 ## Componentes previstos
 
 ResolveInvoiceCycle; CloseInvoice; PayInvoice; ReverseInvoicePayment; PlanInstallments; UsedCreditQuery; reconciliador de saldos legados.

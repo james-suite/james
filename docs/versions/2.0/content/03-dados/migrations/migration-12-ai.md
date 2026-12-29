@@ -134,10 +134,6 @@ Conexão Instance possui também um período de orçamento global, além dos lim
 
 Permissão de função, revisão da fonte, política e situação da conexão são revalidadas ao iniciar a chamada e antes de aplicar resultado. Revogação durante a execução impede a aplicação posterior e mantém somente o registro mínimo de custo/estado autorizado pela retenção.
 
-## Conversão do James 1.x
-
-Tags e escolhas antigas podem orientar a organização preparada. Um agente externo ou uma assistência específica pode propor transformações antes da prévia final. Uma futura tarefa interna de preparação exige consentimento, orçamento e contrato próprios. A publicação usa o plano já aprovado e validado.
-
 ## Componentes previstos
 
 AiGateway (helper/fachada unificada de domínio para operações de IA e `decide` via modelos de decisão opcionais); ClassifyTags; ReviewClassification; ApplyTagClassification; CreateSpecificTagForClassification; DraftCalendarCommand; ReviewCalendarCommand; ApplyCalendarCommand; DraftTransactionFromText; ReviewAiTransactionDraft; ResolveAiConnection; ReserveAiBudget; AiProviderAdapter (envolvendo preferencialmente SDKs/pacotes prontos e bem testados); reconciliar uso e falhas. Extensão futura: IndexAssistantMemory; RetrieveAssistantEvidence; AnswerWithSources; ReviewAssistantAction.

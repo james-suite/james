@@ -125,10 +125,6 @@ As observações de preço de compra usam linhas confirmadas de Expense/Standard
 
 Relatórios conservam preço observado na compra e eventos posteriores de devolução. O indicador escolhe o tratamento de compras devolvidas em sua política de cesta e informa essa política no manifesto. A mesma devolução permanece fora da lista de novas compras observadas.
 
-## Conversão do James 1.x
-
-Preservar linhas, documentos e arquivos fiscais conforme o pacote 20. Não criar produto de catálogo automaticamente a partir de descrições incompletas ou itens sintéticos legados. A importação pode apresentar candidatos quando XML/documento trouxer código e quantidade inequívocos; a pessoa confirma o catálogo e a filial.
-
 ## Componentes previstos
 
 MatchFiscalProducts; ReviewProductIdentity; ResolveIssuerPlace; MatchProductListing; DecodeVariableMeasureCode; ReviewProductCodeDecoding; RecordPriceObservation; CompareProductPrices; BuildPersonalPriceBasket. A decodificação automática é fase posterior à coleta de amostras e validação dos perfis suportados.

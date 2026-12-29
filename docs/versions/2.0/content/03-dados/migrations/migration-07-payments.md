@@ -104,10 +104,6 @@ cash_tendered_minor e change_minor são opcionais para pagamento em espécie com
 
 Dados de pagamento declarados na nota são candidatos para revisão. O leitor preserva valor entregue, troco e total líquido em seus campos de origem. A identidade de quem pagou e o instrumento pessoal seguem confirmados pelo fluxo financeiro.
 
-## Conversão do James 1.x
-
-Cada transação posted é analisada conforme instrumento. Transfer_pair_id vira uma transferência única. Pagamentos agregados de faturas exigem conversão específica no pacote 08.
-
 ## Componentes previstos
 
 PostPayment; ReversePayment; AllocatePayment; TransferFunds; JournalBuilder; lockForUpdate; idempotência no banco; validação de pagador/instrumento.

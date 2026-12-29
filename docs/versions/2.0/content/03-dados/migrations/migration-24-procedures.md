@@ -42,10 +42,6 @@ Em garantias de patrimônio, o mesmo campo leve entra junto da [Migration 28](do
 - Concluir um passo não altera estado do registro vinculado, não quita pagamento e não gera protocolo externo.
 - Índice por `(user_id, procedure_id, position)` em `procedure_steps` e `(user_id, due_on)` em `procedures`.
 
-## Conversão do James 1.x
-
-Módulo novo. Sem tabelas equivalentes no 1.x.
-
 ## Componentes previstos
 
 CreateProcedure; ReorderProcedureSteps; UpdateProcedureStepStatus; NoticeWindowAlertQuery.

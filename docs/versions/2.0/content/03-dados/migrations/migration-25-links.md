@@ -25,10 +25,6 @@ updated: 2026-12-21
 - Não exigir título vindo da rede: cadastro manual salva mesmo offline.
 - Índice por `(user_id, status, created_at)` para filtros da lista. Duplicidade de URL pode gerar aviso sem bloquear ou mesclar automaticamente.
 
-## Conversão do James 1.x
-
-Módulo novo. Sem tabelas equivalentes no 1.x.
-
 ## Componentes previstos
 
 SaveLink; UpdateSavedLinkStatus; ArchiveSavedLink.

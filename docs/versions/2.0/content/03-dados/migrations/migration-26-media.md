@@ -35,10 +35,6 @@ updated: 2026-12-21
 - Não cria vínculo financeiro nem tabela de coleções standalone.
 - Índices por `(user_id, kind, status)` em `media_items` e `(user_id, media_item_id, consumed_on)` em `media_entries`.
 
-## Conversão do James 1.x
-
-Módulo novo. Sem tabelas equivalentes no 1.x.
-
 ## Componentes previstos
 
 SaveMediaItem; RecordMediaEntry; LookupOptionalMediaMetadata.

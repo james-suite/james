@@ -39,10 +39,6 @@ A consulta patrimonial usa posse e última avaliação conhecida até a data de 
 
 Quando a data ou o valor de avaliação estiverem ausentes, mostrar cobertura incompleta. Investimento financeiro já computado em conta continua sujeito à regra de representação única no patrimônio.
 
-## Conversão do James 1.x
-
-Módulo novo. Transações antigas podem ser associadas a aquisição sem novo movimento de caixa.
-
 ## Componentes previstos
 
 RegisterAsset; RecordAssetValuation; DisposeAsset; NetWorthQuery com regra de não duplicação.

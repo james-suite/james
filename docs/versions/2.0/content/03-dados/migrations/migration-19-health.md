@@ -82,10 +82,6 @@ Amostras de treino importadas podem representar atividades sem catálogo de exer
 
 XML usa parser sem entidades externas, DTD ou acesso de rede, com limite de expansão, profundidade, volume e tempo. Dados ainda incertos ficam em staging e chegam à prévia antes da publicação.
 
-## Conversão do James 1.x
-
-Módulo novo. Não há conversão de dados do James 1.x. A importação opcional por arquivo não espalha campos nulos por `users`/`contacts` e não é requisito da primeira importação migrável.
-
 ## Componentes previstos
 
 RecordWorkout; ReviseRoutine; RecordHealthObservation; HealthExportUpload; HealthExportReview; WorkoutMetricChart; formatadores de quantidade/unidade. WorkoutRouteMap só entra se um arquivo validado trouxer trilha utilizável.

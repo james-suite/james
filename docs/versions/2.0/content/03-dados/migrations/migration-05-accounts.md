@@ -47,10 +47,6 @@ A seleção de instituição pode consultar o catálogo de bancos da BrasilAPI p
 - Arquivamento esconde seletores de novos movimentos; manter saldos históricos, liquidações e estornos de operações antigas.
 - Índices por espaço/arquivamento e restrição de mesma moeda nas alocações iniciais. Conversão entre moedas exige contrato futuro.
 
-## Conversão do James 1.x
-
-checking/investment/wallet preservados, com Wallet exibido como Dinheiro físico. Transações de saldo inicial/ajuste são convertidas por função explícita e reconciliadas, sem repetir seu efeito.
-
 ## Componentes previstos
 
 ArchiveAccount; RestoreAccount; BalanceQuery; Money value object; guardas de instrumento arquivado.

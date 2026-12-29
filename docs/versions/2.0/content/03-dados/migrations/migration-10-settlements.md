@@ -94,10 +94,6 @@ reverses_settlement_payment_id aponta à liquidação original. Cada alocação 
 
 Quando houver FinancialPayment vinculado, a mesma operação cria o Reversal financeiro no instrumento original e a reversão das alocações de acerto. Revalidar tudo numa transação com idempotência e ordem estável de bloqueio. Uma liquidação externa usa a mesma correção das obrigações, com seu motivo e autoria.
 
-## Conversão do James 1.x
-
-TheyOwe/IOwe e TheyPaid/IPaid orientam a proposta inicial de obrigações e liquidações. A preparação permite reconstruir rateios, contribuições e financiamento conforme o modelo do 2.0, com revisão de saldos, arquivamento e decisões de correção. Reconciliação considera a antiga regra de saldo diário limitado a zero; diferença exige relatório.
-
 ## Componentes previstos
 
 SaveSplit; CalculateShares; RecordContribution; SettleObligations; ReverseSettlement; ArchiveSettlement.

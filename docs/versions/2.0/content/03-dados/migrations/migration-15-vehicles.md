@@ -100,10 +100,6 @@ Leitura e evento ligados precisam pertencer ao mesmo veículo. O evento de um Ve
 
 Uma revisão de linha financeira verifica todos os rateios de valor e quantidade dos veículos antes de publicar. O custo conhecido por litro segue o líquido e a quantidade efetivamente alocados ao abastecimento, com a cobertura dos ajustes globais identificada.
 
-## Conversão do James 1.x
-
-Módulo novo. Despesas antigas podem ser relacionadas a veículo depois, sem copiar a transação.
-
 ## Componentes previstos
 
 RecordVehicleEvent; LinkVehicleFinancialItem; ImportFiscalDocument; RecordFuelEvent; CalculateConsumption; EvaluateMaintenanceDue; guardas de duplicidade financeira e de quantidade usada.

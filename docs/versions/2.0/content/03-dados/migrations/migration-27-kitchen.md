@@ -47,10 +47,6 @@ updated: 2026-12-21
 - Alterar `pantry_items` nunca cria transação financeira nem dá baixa automática em listas de compras.
 - Índices por `(user_id, planned_on)` em `meal_plan_entries` e `(user_id, status)` em `pantry_items`.
 
-## Conversão do James 1.x
-
-Módulo novo. Sem tabelas equivalentes no 1.x.
-
 ## Componentes previstos
 
 SaveRecipeRevision; PlanMeal; UpdatePantryItemStatus; SuggestShoppingListFromPantry.

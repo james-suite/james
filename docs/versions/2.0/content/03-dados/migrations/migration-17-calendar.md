@@ -74,10 +74,6 @@ Validar token e revogação antes de processar ETag ou responder 304. Separar ca
 
 Repetição usa horário local e fuso da série. Datas/horas ambíguas ou inexistentes por mudança de fuso exigem política visível e confirmação quando necessário. Materializar uma janela limitada com chaves únicas e preservar exceções e cancelamentos ao repetir o job. Dividir uma série conserva o histórico anterior e explicita a identidade das próximas ocorrências.
 
-## Conversão do James 1.x
-
-Módulo novo. Datas financeiras aparecem como projeção/ligação; não copiar cada vencimento para um evento mutável independente.
-
 ## Componentes previstos
 
 SaveCalendarEvent; UpdateCalendarEvent; CancelCalendarEvent; DeleteCalendarEvent; SplitCalendarSeries; CancelOccurrence; ReminderPlanner. Para fase de integração: IcsFeed, CalDavEndpoint, GoogleCalendarAdapter, CalendarSyncPlanner e CalendarConflictResolver. Os nomes são candidatos; não criam compromisso de implementação.

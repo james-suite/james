@@ -68,10 +68,6 @@ Expandir descendentes por IDs e impedir ciclos em criação/movimentação de ca
 
 Chips de Party/Vehicle/Place usam referências tipadas e as respectivas relações de domínio. A UI reutiliza a apresentação dos seletores, enquanto cada provedor de opções e consulta de relatório conserva a autorização e o papel da relação.
 
-## Conversão do James 1.x
-
-O plano pode transformar financial_tags/financial_taggables em categorias, tags específicas e relações de domínio, com atribuições revistas no cabeçalho e itens. is_primary orienta o mapeamento inicial. Conservar os labels/IDs e decisões originais em proveniência, enquanto o catálogo ativo usa a organização aprovada.
-
 ## Componentes previstos
 
 SaveTagsForRecord; MergeTags; ApplyClassificationRules; ApplyAiTagClassification; CreateSpecificTagForClassification; TagPicker com IDs existentes e criação manual inline.

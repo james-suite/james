@@ -64,10 +64,6 @@ Tabela separada e opcional, criada após `spaces` no pacote 01 e ligada à submi
 - Obter coordenadas somente numa submissão iniciada pela pessoa, com permissão do navegador; sem IP fallback, tracking em segundo plano ou posição inventada para jobs. Uma confirmação de importação pode guardar uma posição para a ação de importação, nunca para os registros históricos importados. Falha da geolocalização não impede o salvamento.
 - Mídia e auditoria recebem as FKs de spaces no pacote 01, depois de a tabela existir. Não criar FK para tabela futura neste pacote.
 
-## Conversão do James 1.x
-
-Não importar senhas, sessões, tokens, 2FA ou flags de administração da instalação antiga. Mídia e histórico têm conversores próprios e preservam origem.
-
 ## Componentes previstos
 
 Policies de arquivos/auditoria; contexto regional e formatadores compartilhados com Number/Carbon conforme [Componentes técnicos](doc:componentes-tecnicos); jobs com contexto explícito; integração dos pacotes e Scout/Meilisearch.

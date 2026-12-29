@@ -41,10 +41,6 @@ updated: 2026-12-21
 - Cadastrar reserva não cria transação financeira nem `Visit` em Lugares.
 - Índices por `(user_id, starts_on)` em `trips` e `(user_id, trip_id, starts_at)` em `reservations`.
 
-## Conversão do James 1.x
-
-Módulo novo. Sem tabelas equivalentes no 1.x.
-
 ## Componentes previstos
 
 CreateTrip; UpdateTrip; AddItineraryItem; AddReservation; LinkReservationToTransaction.

@@ -107,10 +107,6 @@ Reclassificar tags/categorias ou atribuir desconto global sem alterar o total us
 
 A interpretação fiscal mantém bytes/payload de origem, valores lidos e valores confirmados com revisões distinguíveis. Aceitar outra extração de nota já confirmada apresenta diferenças e usa a mesma operação de revisão.
 
-## Conversão do James 1.x
-
-Ler amount, description, date, status, itens e NFC-e como referência original. A preparação pode reunir/dividir transações, reconstruir parcelas, corrigir linhas e reclassificar registros antes de importar. Valores decimais são convertidos por texto para unidades mínimas e cada alteração conserva sua origem e decisão no plano. O arquivo de nota vai para `Document`/versão do pacote 22; `FiscalDocument` referencia esse mesmo documento. O conversor distingue documento fiscal já importado de captura por imagem e nunca inventa pagador, desconto por item, produto de catálogo ou veículo. Emitente e filial importados são candidatos até uma correspondência segura.
-
 ## Componentes previstos
 
 SaveTransaction; ConfirmTransaction; CancelTransaction; ImportFiscalDocument; ExtractFiscalDocument; ReviewFiscalExtraction; casts Money/Quantity; query de relatórios por base declarada.
