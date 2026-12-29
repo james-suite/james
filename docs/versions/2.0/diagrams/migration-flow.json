@@ -1,0 +1,18 @@
+{
+  "id": "migration-flow",
+  "kind": "flowchart",
+  "title": "Migração entre versões do James",
+  "description": "Exportação de origem, preparação revisável e importação do grafo aprovado na própria conta.",
+  "source": {
+    "language": "mermaid",
+    "path": "diagrams/sources/migration-flow.mmd"
+  },
+  "summary": "O James 1.x exporta o original. A pessoa pode preparar a organização por conversor, edição ou agente opcional. O importador valida o grafo e suas transformações, apresenta diferenças e reconciliação, e publica a revisão confirmada na própria conta.",
+  "sourceRefs": [
+    "content/04-migracao/migracao-2-0.md"
+  ],
+  "nodes": [],
+  "edges": [],
+  "groups": [],
+  "zones": []
+}

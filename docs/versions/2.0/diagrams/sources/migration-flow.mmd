@@ -1,0 +1,14 @@
+flowchart LR
+    A[James 1.x] --> B[Exportar original]
+    B --> C{Validar fonte}
+    C -->|Problemas| D[Relatorio e correcao]
+    C -->|Valida| E{Preparar destino}
+    E -->|Conversor| F[Proposta inicial]
+    E -->|Arquivo opcional| G[Preparacao manual ou com agente]
+    F --> H[Validar grafo e transformacoes]
+    G --> H
+    H --> I[Previa e reconciliacao]
+    I --> J{Confirmar plano}
+    J -->|Revisar| E
+    J -->|Importar| K[Publicar na propria conta]
+    K --> L[Conferir resultado aprovado]

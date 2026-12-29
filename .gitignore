@@ -1,0 +1,5 @@
+node_modules/
+docs/dist/
+docs/versions/*/dist/
+**/.aurelius/index-cache.json
+.DS_Store

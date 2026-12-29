@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "check": "aurelius check --site docs/versions/2.0",
+    "build": "aurelius build --site docs/versions/2.0",
+    "tree": "aurelius tree --site docs/versions/2.0",
+    "mcp": "aurelius mcp --site docs/versions/2.0"
+  },
+  "devDependencies": {
+    "@avw/aurelius": "github:ArthurWillers/Aurelius#v1.2.2"
+  }
+}

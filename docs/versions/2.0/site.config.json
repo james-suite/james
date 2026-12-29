@@ -1,0 +1,247 @@
+{
+  "siteTitle": "James",
+  "siteDescription": "Planejamento de produto, módulos, arquitetura e desenvolvimento do James.",
+  "language": "pt-BR",
+  "outputDirectory": "dist",
+  "framework": {
+    "name": "Aurelius",
+    "version": "1.0.0"
+  },
+  "brand": {
+    "title": "James",
+    "kicker": "Produto · Módulos · Arquitetura",
+    "name": "James",
+    "logoSource": "assets/logo.svg",
+    "logoAlt": "Logo do James"
+  },
+  "repository": {
+    "url": "https://github.com/james-suite/james-legacy"
+  },
+  "navigation": {
+    "primary": [
+      "home",
+      "planejamento-2-0",
+      "modelo-de-dados",
+      "fases-2-0"
+    ],
+    "sections": [
+      {
+        "label": "Planejamento",
+        "items": [
+          "home",
+          "planejamento-2-0",
+          "escopo-2-0",
+          "decisoes-e-pendencias",
+          "fases-2-0",
+          "modulos-e-integracoes"
+        ]
+      },
+      {
+        "label": "Arquitetura e experiência",
+        "items": [
+          "arquitetura-2-0",
+          "seguranca-backup-whatsapp-propostas",
+          "integracoes-e-consistencia",
+          "modelo-de-dados",
+          "componentes-tecnicos",
+          "bibliotecas-candidatas",
+          "referencias-open-source",
+          "ecossistema-laravel",
+          "ui-ux-2-0",
+          "auditoria-2-0",
+          "cenarios-de-validacao"
+        ]
+      },
+      {
+        "label": "Módulos",
+        "items": [
+          {
+            "label": "Finanças",
+            "items": [
+              "financas",
+              "cartoes",
+              "acertos",
+              "produtos-precos",
+              "assinaturas"
+            ]
+          },
+          {
+            "label": "Organização pessoal",
+            "items": [
+              "tags",
+              "pessoas-empresas",
+              "notificacoes",
+              "agenda-tarefas",
+              "documentos-arquivos",
+              "viagens-reservas",
+              "procedimentos-burocraticos",
+              "hoje-revisao-guiada"
+            ]
+          },
+          {
+            "label": "Memória e contexto",
+            "items": [
+              "diario",
+              "lugares-checkins",
+              "links-ler-depois",
+              "midia-jogos",
+              "ia-e-memoria",
+              "chat-central",
+              "assistente-pessoal-rag"
+            ]
+          },
+          {
+            "label": "Bens e saúde",
+            "items": [
+              "veiculos",
+              "patrimonio",
+              "casa",
+              "garantias-emprestei",
+              "cozinha-despensa",
+              "saude-treinos"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Banco de dados",
+        "items": [
+          "enums",
+          {
+            "label": "Enums detalhados",
+            "items": [
+              "enum-ai-connection-scope",
+              "enum-ai-run-status",
+              "enum-ai-task",
+              "enum-calendar-event-state",
+              "enum-calendar-command-action",
+              "enum-capture-source",
+              "enum-card-debt-direction",
+              "enum-checklist-item-status",
+              "enum-classification-mode",
+              "enum-delivery-status",
+              "enum-document-version-origin",
+              "enum-entry-side",
+              "enum-financial-account-type",
+              "enum-financial-adjustment-direction",
+              "enum-export-status",
+              "enum-health-data-origin",
+              "enum-fiscal-capture-method",
+              "enum-fiscal-extraction-status",
+              "enum-import-item-status",
+              "enum-import-status",
+              "enum-invoice-cycle-state",
+              "enum-item-ownership",
+              "enum-journal-state",
+              "enum-ledger-account-kind",
+              "enum-notification-channel",
+              "enum-notification-level",
+              "enum-obligation-direction",
+              "enum-party-kind",
+              "enum-payment-kind",
+              "enum-payment-method",
+              "enum-payment-payer-type",
+              "enum-payment-status",
+              "enum-price-observation-source",
+              "enum-record-kind",
+              "enum-recurrence-frequency",
+              "enum-split-mode",
+              "enum-suggestion-status",
+              "enum-tag-assignment-origin",
+              "enum-tag-creation-origin",
+              "enum-task-status",
+              "enum-time-precision",
+              "enum-transaction-kind",
+              "enum-transaction-purpose",
+              "enum-transaction-state",
+              "enum-vehicle-event-type",
+              "enum-vehicle-financial-link-purpose",
+              "enum-trip-mode",
+              "enum-reservation-kind",
+              "enum-procedure-step-status",
+              "enum-saved-link-status",
+              "enum-media-kind",
+              "enum-media-status",
+              "enum-pantry-item-status"
+            ]
+          },
+          "migrations",
+          {
+            "label": "Pacotes de migration",
+            "items": [
+              "migration-00-base",
+              "migration-01-spaces",
+              "migration-02-records",
+              "migration-03-parties",
+              "migration-04-tags",
+              "migration-05-accounts",
+              "migration-06-transactions",
+              "migration-07-payments",
+              "migration-08-cards",
+              "migration-09-recurrences",
+              "migration-10-settlements",
+              "migration-11-notifications",
+              "migration-12-ai",
+              "migration-13-places",
+              "migration-14-journal",
+              "migration-15-vehicles",
+              "migration-16-tasks",
+              "migration-17-calendar",
+              "migration-18-assets",
+              "migration-19-health",
+              "migration-20-imports",
+              "migration-21-products",
+              "migration-22-documents",
+              "migration-23-viagens-reservas",
+              "migration-24-procedures",
+              "migration-25-links",
+              "migration-26-media",
+              "migration-27-kitchen",
+              "migration-28-asset-extensions"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Exportação e migração",
+        "items": [
+          "portabilidade-backup",
+          "migracao-2-0",
+          "compatibilidade-legado"
+        ]
+      }
+    ]
+  },
+  "colors": {
+    "paper": "#faf8f8",
+    "paper2": "#f1eeee",
+    "ink": "#2b2b2b",
+    "muted": "#4e4e4e",
+    "soft": "#636363",
+    "rule": "rgba(43, 43, 43, 0.14)",
+    "accent": "#c76a00",
+    "accentTint": "rgba(199, 106, 0, 0.16)",
+    "link": "#284b63"
+  },
+  "footer": {
+    "left": "James · planejamento dos módulos",
+    "right": "Fonte para pessoas e agentes · Aurelius"
+  },
+  "types": {
+    "decision": true,
+    "question": true,
+    "proposal": true
+  },
+  "glossary": {
+    "settlement": ["acerto", "acertos", "liquidacao", "liquidação"],
+    "transaction": ["transacao", "transação", "lancamento", "lançamento"],
+    "recurrence": ["recorrencia", "recorrência"],
+    "invoice": ["fatura"],
+    "party": ["pessoa", "empresa", "contato"]
+  },
+  "budget": {
+    "pageMaxTokens": 6000,
+    "sectionMaxTokens": 1500,
+    "siteMaxTokens": 200000
+  }
+}
