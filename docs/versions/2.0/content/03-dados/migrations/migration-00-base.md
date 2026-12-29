@@ -58,7 +58,7 @@ Tabela separada e opcional, criada após `spaces` no pacote 01 e ligada à submi
 
 ## Integridade, índices e comportamento
 
-- Não executar migrations do 1.x no banco novo. Baseline dos pacotes precede as extensões de domínio.
+- Baseline dos pacotes precede as extensões de domínio.
 - Auditoria funcional tem retenção vitalícia como na convenção atual; qualquer mudança nessa política exige decisão própria. Logs técnicos, arquivos temporários e respostas de IA têm retenção independente.
 - Contextos geográficos têm retenção e exclusão independentes do Activity Log. Definir o prazo/opções antes do schema final; expirar ou apagar a localização não apaga a autoria, ação ou diff funcional.
 - Obter coordenadas somente numa submissão iniciada pela pessoa, com permissão do navegador; sem IP fallback, tracking em segundo plano ou posição inventada para jobs. Uma confirmação de importação pode guardar uma posição para a ação de importação, nunca para os registros históricos importados. Falha da geolocalização não impede o salvamento.

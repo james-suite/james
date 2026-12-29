@@ -83,4 +83,4 @@ O protótipo inicial de limite considera principal ainda devido, incluindo parce
 
 ## Componentes previstos
 
-ResolveInvoiceCycle; CloseInvoice; PayInvoice; ReverseInvoicePayment; PlanInstallments; UsedCreditQuery; reconciliador de saldos legados.
+ResolveInvoiceCycle; CloseInvoice; PayInvoice; ReverseInvoicePayment; PlanInstallments; UsedCreditQuery.

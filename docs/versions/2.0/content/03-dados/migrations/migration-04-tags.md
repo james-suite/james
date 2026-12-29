@@ -53,7 +53,7 @@ updated: 2026-11-07
 
 - A FK opcional `created_by_ai_run_id` em `tags`, `ai_run_id` em `tag_assignments` e o registro dos resultados de classificação entram no pacote 12, depois de `ai_runs` existir.
 - Normalização de nomes tem algoritmo definido e versionado; índice é garantia final contra concorrência.
-- Provisionar um espaço sem criar linhas em `tags` ou `tag_names`. Seeders de desenvolvimento/teste podem usar factories isoladas; nenhum seeder de produção carrega tags padrão. Importação do 1.x preserva somente o catálogo daquele usuário.
+- Provisionar um espaço sem criar linhas em `tags` ou `tag_names`. Seeders de desenvolvimento/teste podem usar factories isoladas; nenhum seeder de produção carrega tags padrão.
 - Índice único parcial por tag onde is_canonical é verdadeiro impede dois nomes canônicos; criação/renomeação/fusão garante exatamente um na mesma transação. Label e nome canônico não podem divergir.
 - Categoria financeira ampla é separada de tags específicas. Cabeçalho da transação e itens podem ter atribuições independentes; tags herdadas são apenas uma projeção de leitura e nunca criam assignments duplicados.
 - Quando a classificação autorizada por IA não encontra uma tag específica adequada, criar a tag e atribuí-la no mesmo commit lógico. Sem etapa de confirmação individual; registrar `creation_origin=ai`, `ai_run_id`, atribuição e auditoria. Se um alias/termo normalizado equivalente existir, reutilizá-lo sob restrição única e concorrência.

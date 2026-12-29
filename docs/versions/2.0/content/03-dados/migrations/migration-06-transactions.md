@@ -73,7 +73,6 @@ Após aceitar a leitura, os valores confirmados ficam em `financial_transactions
 - Quando a linha da nota contiver NCM, permitir consultar o catálogo da BrasilAPI para mostrar descrição e vigência do código na data fiscal. Preservar o código original; não inferir NCM pelo nome do produto nem usar a descrição fiscal para mesclar produtos ou atribuir tags.
 - Linhas fiscais podem receber product_id, product_listing_id e base_quantity/base_unit por FKs adicionadas no pacote 21. A observação de preço só nasce após confirmar a identidade do produto, a compra e a quantidade/unidade comparável. Se uma etiqueta/código de balança também for lido, associá-lo à linha fiscal correspondente; não criar uma segunda compra nem uma segunda observação para o mesmo item.
 - A atribuição automática integral do desconto global exige uma nota com um único item elegível e quantidade conhecida. Em nota com vários itens, a pessoa pode atribuir qualquer parte confirmada do desconto a uma ou mais linhas e manter saldo global residual conciliado.
-- Sem itens no legado, criar um resumo identificado com valor conhecido, sem fabricar produto ou quantidade. Substituir o resumo por itens detalhados exige reconciliação e histórico.
 - Vínculos a veículos usam `vehicle_financial_links` no pacote 15: transação inteira para despesa integralmente destinada ao veículo, item quando apenas aquela linha da compra pertence ao veículo. Não gravar `vehicle_id` ou tag sintética no núcleo financeiro.
 - Cancelar documento confirmado exige nenhum pagamento efetivo. Devolução comercial preserva o documento original e cria outro relacionado; reversão técnica é uma operação diferente.
 - Não armazenar financial_account_id como único destino da transação: formas de pagamento passam pelo pacote 07.
@@ -97,7 +96,6 @@ Adicionar metadados originais da nota para distinguir desconto já discriminado 
 
 ## Compatibilidade de linhas negativas e classificação dos ajustes
 
-Linhas negativas do 1.x são convertidas em FinancialAdjustment com valor positivo e direção explícita, record_id próprio e snapshot assinado da linha original. TagAssignments e eventual categoria permanecem vinculados ao Record do ajuste. A chave de origem distingue esse papel da conversão de um item usual.
 
 O relatório considera o ajuste uma única vez, com sinal de sua direção. Atribuir seu efeito a itens conserva a identidade e a classificação do ajuste. Filtros de tags sobre o ajuste consultam seu valor assinado, e tags do item consultam o líquido do item com a política de sobreposição declarada.
 

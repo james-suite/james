@@ -65,4 +65,4 @@ Bloquear substituição ou remoção isolada do original de uma versão publicad
 
 ## Componentes previstos
 
-CreateDocumentFromUpload; AddDocumentVersion; LinkDocumentToRecord; UnlinkDocumentFromRecord; DocumentPolicy; DownloadDocumentVersion; ValidateDocumentUpload; converter de anexos do James 1.x.
+CreateDocumentFromUpload; AddDocumentVersion; LinkDocumentToRecord; UnlinkDocumentFromRecord; DocumentPolicy; DownloadDocumentVersion; ValidateDocumentUpload.
