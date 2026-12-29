@@ -39,6 +39,7 @@ updated: 2026-12-29
 - Private vulnerability reporting habilitado.
 - CodeQL onde a linguagem é suportada (não cobre PHP).
 - Token de workflow somente leitura por padrão; Actions não aprova PR; workflows de PR de fork exigem aprovação.
+- **Empacotamento de release (futuro):** ao montar o tarball de produção do James 2 para hospedar o Laravel, não baixar nada do Aurelius nem incluir a documentação — a release deve ignorar/excluir a pasta `docs/` e as dependências de docs.
 
 ## Estrutura da organização `james-suite`
 

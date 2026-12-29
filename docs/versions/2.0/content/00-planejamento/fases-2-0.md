@@ -26,7 +26,7 @@ Princípio: cada passo termina com uma tela que pode ser aberta no navegador e j
 - [ ] **09 — IA e MCP:** chat, propostas pendentes aprovadas pelo dono, tokenização reversível de dados sensíveis e MCP com token por faixa de risco. [IA e provedores](doc:ia-e-memoria) e [Chat central](doc:chat-central).
 - [ ] **10 — WhatsApp e automações:** conversa/inbox completa do WhatsApp (com driver em quarentena local e regras de cobrança), receitas nativas (gatilho → condição → ação) e conexão opcional com n8n via MCP. [Segurança e WhatsApp](doc:seguranca-backup-whatsapp-propostas).
 - [ ] **11 — Módulos de borda:** veículos, consumíveis, desejos/objetivos e o restante do planejamento ([Patrimônio](doc:patrimonio), [Saúde](doc:saude-treinos), [Diário](doc:diario), [Lugares](doc:lugares-checkins), [Produtos e preços](doc:produtos-precos), [Cartões](doc:cartoes)).
-- [ ] **12 — Endurecimento e release:** instalador, backup com restauração testada e tarball de release com checksum e assinatura. [Portabilidade e backup](doc:portabilidade-backup) e [Processo](doc:processo-desenvolvimento).
+- [ ] **12 — Endurecimento e release:** instalador, backup com restauração testada e tarball de release com checksum e assinatura (excluindo `docs/` e dependências do Aurelius do pacote de produção). [Portabilidade e backup](doc:portabilidade-backup) e [Processo](doc:processo-desenvolvimento).
 
 ## Checklist por funcionalidade, inspirado no SGE
 
