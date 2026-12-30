@@ -26,4 +26,4 @@ release será a v2.0.0. A versão 1, em uso, fica em
 - O sistema nunca executa compra ou pagamento.
 - Integrações externas só via MCP, com escopo e teto.
 
-Licença: GPL-3.0.
+Licença: AGPL-3.0.

@@ -19,5 +19,5 @@ person, so the process is simple and direct.
 
 ## License
 
-By contributing, you agree your contribution is licensed under GPL-3.0,
+By contributing, you agree your contribution is licensed under AGPL-3.0,
 the same license as the project.

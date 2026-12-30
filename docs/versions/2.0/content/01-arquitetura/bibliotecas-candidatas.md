@@ -21,7 +21,7 @@ Number e Carbon integram a base de formatação e cálculos temporais do Laravel
 
 Antes de introduzir uma biblioteca, conferir a matriz de [Recursos do ecossistema Laravel](doc:ecossistema-laravel), que relaciona as APIs nativas aos fluxos do James e separa as ferramentas adicionais aguardando decisão.
 
-**Pronto e bem testado antes de próprio:** antes de escrever implementação própria (especialmente para clientes/adaptadores de IA, modelos de decisão, parsers e protocolos), **sempre pesquisar e avaliar alternativas prontas e bem testadas** — pacotes, SDKs oficiais ou bibliotecas maduras com licença compatível com GPL-3.0, manutenção ativa e sem *lock-in*. O código do James mantém apenas a fina camada de adaptação do domínio.
+**Pronto e bem testado antes de próprio:** antes de escrever implementação própria (especialmente para clientes/adaptadores de IA, modelos de decisão, parsers e protocolos), **sempre pesquisar e avaliar alternativas prontas e bem testadas** — pacotes, SDKs oficiais ou bibliotecas maduras com licença compatível com AGPL-3.0, manutenção ativa e sem *lock-in*. O código do James mantém apenas a fina camada de adaptação do domínio.
 
 ## Aproveitar a base existente
 
@@ -70,7 +70,7 @@ Os protótipos financeiros usam exemplos de desconto parcial, pagamentos mistos,
 
 Os contratos de memória, fontes, aprovação e permissões estão em [IA e provedores](doc:ia-e-memoria), [Chat central](doc:chat-central) e [Assistente pessoal e RAG](doc:assistente-pessoal-rag). A busca textual usa Scout com Meilisearch. O Laravel AI SDK entra no protótipo do chat central e das funções de IA, enquanto embeddings e recuperação semântica entram na fase de RAG, avaliados com dados e perguntas representativos do James.
 
-Adaptadores e SDKs prontos para provedores de IA e **modelos de decisão opcionais** (*zero text generation*, ex. conceitual: Jev e Gemini Decision) serão avaliados na implementação em 2027 e encapsulados atrás do helper unificado do domínio (`AiGateway`), priorizando pacotes bem testados e compatíveis com GPL-3.0 em vez de clientes HTTP próprios.
+Adaptadores e SDKs prontos para provedores de IA e **modelos de decisão opcionais** (*zero text generation*, ex. conceitual: Jev e Gemini Decision) serão avaliados na implementação em 2027 e encapsulados atrás do helper unificado do domínio (`AiGateway`), priorizando pacotes bem testados e compatíveis com AGPL-3.0 em vez de clientes HTTP próprios.
 
 ## Decisão de adoção
 
